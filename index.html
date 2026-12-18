@@ -3,8 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Geninho. UI/UX Designer</title>
-  <meta name="description" content="Portfólio de Genisson, UI/UX Designer. Meu processo, da tarefa à entrega.">
+  <title>Genisson Souza Santana, UI/UX Designer em Lagarto</title>
+  <meta name="description" content="Portfólio de Genisson Souza Santana, UI/UX Designer em Lagarto, Sergipe. Meu processo em motion, da tarefa à entrega, e os projetos que eu desenho.">
+  <link rel="canonical" href="https://gen1nh.github.io/">
+  <meta name="theme-color" content="#f4f4f1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='4' fill='none' stroke='%232f7fc4' stroke-width='4'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23171a1d'%3EG%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Geninho">
+  <meta property="og:title" content="Genisson Souza Santana, UI/UX Designer">
+  <meta property="og:description" content="Meu processo em motion, da tarefa à entrega, e os projetos que eu desenho no trabalho e por conta própria.">
+  <meta property="og:url" content="https://gen1nh.github.io/">
+  <meta property="og:image" content="https://gen1nh.github.io/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Geninho, UI/UX Designer. Eu desenho o fluxo antes da tela.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Genisson Souza Santana, UI/UX Designer">
+  <meta name="twitter:description" content="Meu processo em motion, da tarefa à entrega, e os projetos que eu desenho.">
+  <meta name="twitter:image" content="https://gen1nh.github.io/og-image.png">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Genisson Souza Santana","alternateName":"Geninho","jobTitle":"UI/UX Designer","url":"https://gen1nh.github.io/","sameAs":["https://www.linkedin.com/in/gen1nh/","https://github.com/gen1nh"],"address":{"@type":"PostalAddress","addressLocality":"Lagarto","addressRegion":"SE","addressCountry":"BR"}}
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,14 +48,39 @@
         <div class="dotgrid" aria-hidden="true"></div>
 
         <article class="scene scene-open is-active" data-scene>
-          <div class="open-frame" aria-hidden="true">
-            <span class="handle h1"></span><span class="handle h2"></span>
-            <span class="handle h3"></span><span class="handle h4"></span>
+          <div class="ac-aurora" aria-hidden="true"></div>
+          <div class="ac-ring2" aria-hidden="true"></div>
+          <div class="ac-ring" aria-hidden="true"></div>
+          <div class="ac-halo" aria-hidden="true"></div>
+          <div class="ac-orbit" aria-hidden="true">
+            <div class="ac-float f-prompt glass" data-depth="14">
+              <div class="bar"></div><div class="bar"></div>
+              <div class="dots"><i class="d1">C</i><i class="d2">G</i><i class="d3">G</i></div>
+            </div>
+            <div class="ac-float f-wire glass" data-depth="20">
+              <div class="w-head"></div>
+              <div class="w-row"><i></i><i></i><i></i></div>
+              <div class="w-line"></div>
+            </div>
+            <div class="ac-float f-flow glass" data-depth="10">
+              <svg viewBox="0 0 160 64" fill="none" aria-hidden="true">
+                <path d="M24 32 C58 8, 102 56, 136 32" stroke="#2f7fc4" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>
+                <circle cx="24" cy="32" r="9" fill="#fff" stroke="#287a55" stroke-width="3"/>
+                <circle cx="80" cy="32" r="9" fill="#fff" stroke="#77679a" stroke-width="3"/>
+                <circle cx="136" cy="32" r="9" fill="#171a1d"/>
+              </svg>
+            </div>
+            <div class="ac-float f-proto glass" data-depth="16">
+              <div class="p-title"></div><div class="p-sub"></div>
+              <div class="p-btn">Ver projetos</div>
+            </div>
+            <div class="ac-float ac-cursor" data-depth="26"></div>
           </div>
           <div class="open-copy">
             <h1>Geninho</h1>
             <p class="role">UI/UX Designer</p>
             <p class="lede">Eu desenho o fluxo antes da tela.</p>
+            <a class="open-cta" id="openCta" href="#projetos">Ver projetos</a>
           </div>
           <div class="scroll-cue" aria-hidden="true"><span></span></div>
         </article>
@@ -115,11 +160,11 @@
                   <span>GPT</span>
                 </div>
               </div>
-              <p class="prompt"><span id="promptText"></span><i class="caret"></i></p>
+              <p class="prompt"><span id="promptText">Imagine um fluxo simples para quem está no campo, com internet fraca e pouco tempo.</span><i class="caret" aria-hidden="true"></i></p>
               <div class="flow">
-                <span class="node" data-node>Início</span><i></i>
-                <span class="node" data-node>Escolha</span><i></i>
-                <span class="node" data-node>Confirmação</span>
+                <span class="node on" data-node>Início</span><i></i>
+                <span class="node on" data-node>Escolha</span><i></i>
+                <span class="node on" data-node>Confirmação</span>
               </div>
             </div>
           </div>
@@ -197,11 +242,23 @@
           </div>
         </article>
 
+        <div class="sr-only">
+          <h2>Detalhes do meu processo</h2>
+          <ol>
+            <li>Uma tarefa chega, por exemplo melhorar o fluxo de quem está em campo. Primeiro eu entendo o problema.</li>
+            <li>Penso como quem vai usar e imagino os cenários: e se estiver no campo, e se a internet cair, o que ele faz hoje.</li>
+            <li>Imagino com IA, usando Claude, Gemini e GPT. Peço um fluxo simples para quem está no campo, com internet fraca e pouco tempo. O fluxo aparece e os problemas também.</li>
+            <li>Depois eu desenho o wireframe. Estrutura antes da cor.</li>
+            <li>Coloco para funcionar num protótipo navegável, como o Pincel Guia. É mexendo que eu enxergo.</li>
+            <li>Converso com quem usa e com a equipe, ajusto onde a pessoa trava.</li>
+            <li>Entrego não apenas uma tela bonita, mas uma tela usável, dinâmica e intuitiva.</li>
+          </ol>
+        </div>
         <div class="cursor" id="cursor" aria-hidden="true"></div>
       </div>
     </section>
 
-    <section class="projects" id="projetos">
+    <section class="projects" id="projetos" tabindex="-1">
       <div class="wrap">
         <h2 class="section-title">Projetos no trabalho.</h2>
         <p class="section-lede">Design que eu criei no Grupo José Augusto Vieira.</p>
@@ -210,27 +267,27 @@
           <article class="project-card">
             <div class="project-art art-fundacao" aria-hidden="true"><span></span></div>
             <h3>Fundação JAV</h3>
-            <p>Site institucional da Fundação José Augusto Vieira.</p>
+            <p>Criei o design do site institucional da Fundação José Augusto Vieira.</p>
           </article>
           <article class="project-card">
             <div class="project-art art-talentos" aria-hidden="true"><span></span><span></span><span></span></div>
             <h3>Talentos Maratá</h3>
-            <p>Banco de talentos voltado ao recrutamento.</p>
+            <p>Criei o design do banco de talentos que a empresa usa no recrutamento.</p>
           </article>
           <article class="project-card">
             <div class="project-art art-agro" aria-hidden="true"><span></span><span></span><span></span></div>
             <h3>e-agro</h3>
-            <p>Sistema voltado à rotina do agro.</p>
+            <p>Criei o design de um sistema para a rotina de quem trabalha no agro.</p>
           </article>
           <article class="project-card">
             <div class="project-art art-gestor" aria-hidden="true"><span></span></div>
             <h3>Gestor</h3>
-            <p>App usado pela equipe em campo.</p>
+            <p>Criei o design do app que a equipe usa em campo para acompanhar os serviços.</p>
           </article>
           <article class="project-card">
             <div class="project-art art-intranet" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <h3>Intranet JAV</h3>
-            <p>Portal interno da empresa.</p>
+            <p>Criei o design do portal interno que a equipe usa no dia a dia.</p>
           </article>
         </div>
 
@@ -239,15 +296,15 @@
 
         <div class="project-grid">
           <article class="project-card">
-            <a class="project-art art-pincel" href="https://pincel-guia.vercel.app/" aria-label="Abrir o Pincel Guia">
+            <div class="project-art art-pincel" aria-hidden="true">
               <span></span><span></span><span></span><span></span>
-            </a>
-            <h3><a href="https://pincel-guia.vercel.app/">Pincel Guia</a></h3>
+            </div>
+            <h3><a class="card-link" href="https://pincel-guia.vercel.app/">Pincel Guia</a></h3>
             <p>Estúdio gratuito para pintura de miniaturas, com cursos, mistura de tintas e estudo de cor.</p>
           </article>
           <article class="project-card">
-            <a class="project-art art-kotonoha" href="https://github.com/gen1nh/kotonoha" aria-label="Abrir o Kotonoha no GitHub"><span>言</span></a>
-            <h3><a href="https://github.com/gen1nh/kotonoha">Kotonoha</a></h3>
+            <div class="project-art art-kotonoha" aria-hidden="true"><span lang="ja">言</span></div>
+            <h3><a class="card-link" href="https://github.com/gen1nh/kotonoha">Kotonoha</a></h3>
             <p>App pessoal que estou criando para aprender japonês, com microlições e revisão espaçada.</p>
           </article>
           <article class="project-card">
@@ -264,7 +321,7 @@
       </div>
     </section>
 
-    <section class="about" id="sobre">
+    <section class="about" id="sobre" tabindex="-1">
       <div class="wrap about-grid">
         <h2 class="section-title">Eu gosto de criar enquanto vou mexendo.</h2>
         <div class="about-copy">
@@ -275,7 +332,7 @@
       </div>
     </section>
 
-    <section class="contact" id="contato">
+    <section class="contact" id="contato" tabindex="-1">
       <div class="wrap">
         <h2>Vamos conversar?</h2>
         <div class="contact-links">
@@ -287,6 +344,17 @@
     </section>
   </main>
 
+  <a class="jump" id="jumpBtn" href="#projetos" aria-label="Descer para os projetos"><span id="jumpLabel">Projetos</span><span class="jump-arrow" aria-hidden="true">↓</span></a>
+  <noscript>
+    <style>
+      .film{height:auto}
+      .stage{position:relative;height:auto;overflow:visible;background:#f4f4f1;color:#171a1d}
+      .scene{position:relative;inset:auto;min-height:100svh;opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;pointer-events:auto}
+      .scene-ai,.scene-end{background:#101315;color:#fff}
+      .mist,.cursor,.scroll-cue,.jump{display:none}
+      .node{opacity:1;transform:none}
+    </style>
+  </noscript>
   <script src="script.js"></script>
 </body>
 </html>
