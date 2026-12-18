@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Genisson Souza Santana, UI/UX Designer em Lagarto</title>
-  <meta name="description" content="Portfólio de Genisson Souza Santana, UI/UX Designer em Lagarto, Sergipe. Meu processo em motion, da tarefa à entrega, e os projetos que eu desenho.">
+  <meta name="description" content="Portfólio de Genisson Souza Santana, UI/UX Designer em Lagarto, Sergipe. Desenho desde 2021 e trabalho no Grupo José Augusto Vieira, a Maratá, com sistemas internos e apps para o agro.">
   <link rel="canonical" href="https://gen1nh.github.io/">
   <meta name="theme-color" content="#f4f4f1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='4' fill='none' stroke='%232f7fc4' stroke-width='4'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23171a1d'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Geninho">
   <meta property="og:title" content="Genisson Souza Santana, UI/UX Designer">
-  <meta property="og:description" content="Meu processo em motion, da tarefa à entrega, e os projetos que eu desenho no trabalho e por conta própria.">
+  <meta property="og:description" content="UI/UX no Grupo José Augusto Vieira, a Maratá, com sistemas internos e apps para o agro. Meu processo em motion e os projetos que eu desenho.">
   <meta property="og:url" content="https://gen1nh.github.io/">
   <meta property="og:image" content="https://gen1nh.github.io/0877a4a0-7cb8-4759-b2cc-81d94c1985ab.png">
   <meta property="og:image:width" content="1200">
@@ -20,10 +20,11 @@
   <meta property="og:image:alt" content="Geninho, UI/UX Designer. Eu desenho o fluxo antes da tela.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Genisson Souza Santana, UI/UX Designer">
-  <meta name="twitter:description" content="Meu processo em motion, da tarefa à entrega, e os projetos que eu desenho.">
+  <meta name="twitter:description" content="UI/UX na Maratá, com sistemas internos e apps para o agro. Processo, projetos e cases com tela real.">
   <meta name="twitter:image" content="https://gen1nh.github.io/0877a4a0-7cb8-4759-b2cc-81d94c1985ab.png">
+  <meta name="twitter:image:alt" content="Geninho, UI/UX Designer. Eu desenho o fluxo antes da tela.">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Person","name":"Genisson Souza Santana","alternateName":"Geninho","jobTitle":"UI/UX Designer","url":"https://gen1nh.github.io/","sameAs":["https://www.linkedin.com/in/gen1nh/","https://github.com/gen1nh"],"address":{"@type":"PostalAddress","addressLocality":"Lagarto","addressRegion":"SE","addressCountry":"BR"}}
+  {"@context":"https://schema.org","@type":"Person","name":"Genisson Souza Santana","alternateName":"Geninho","jobTitle":"UI/UX Designer","url":"https://gen1nh.github.io/","worksFor":{"@type":"Organization","name":"Grupo José Augusto Vieira"},"knowsAbout":["UI/UX Design","Figma","Design system","Prototipação","JavaScript","React"],"sameAs":["https://www.linkedin.com/in/gen1nh/","https://github.com/gen1nh"],"address":{"@type":"PostalAddress","addressLocality":"Lagarto","addressRegion":"SE","addressCountry":"BR"}}
   </script>
   <link rel="stylesheet" href="shared.css">
   <link rel="stylesheet" href="home.css">
@@ -34,11 +35,14 @@
     <a class="brand" href="#inicio" aria-label="Geninho, início">Geninho</a>
     <nav aria-label="Principal">
       <a href="#projetos">Projetos</a>
+      <a href="cases/">Cases</a>
       <a href="#sobre">Sobre</a>
       <a href="#contato">Contato</a>
     </nav>
     <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
   </header>
+
+<a class="jump" id="jumpBtn" href="#projetos" aria-label="Descer para os projetos"><span id="jumpLabel">Projetos</span><span class="jump-arrow" aria-hidden="true"></span></a>
 
   <main>
     <section class="film" id="inicio" aria-label="Meu processo de trabalho">
@@ -73,7 +77,7 @@
             </div>
             <div class="ac-float f-proto glass" data-depth="16">
               <div class="p-title"></div><div class="p-sub"></div>
-              <div class="p-btn">Ver projetos</div>
+              <div class="p-btn" aria-hidden="true"></div>
             </div>
             <div class="ac-float ac-cursor" data-depth="26"></div>
           </div>
@@ -81,6 +85,7 @@
             <h1>Geninho</h1>
             <p class="role">UI/UX Designer</p>
             <p class="lede">Eu desenho o fluxo antes da tela.</p>
+            <p class="open-context">Designer gráfico e UI/UX no Grupo José Augusto Vieira, a Maratá, desde outubro de 2024. Trabalho com sistemas internos e apps para o agro. Desenho desde 2021.</p>
             <a class="btn open-cta" id="openCta" href="#projetos">Ver projetos</a>
           </div>
           <div class="scroll-cue" aria-hidden="true"><span></span></div>
@@ -130,7 +135,7 @@
             <div class="ai-window glass-dark">
               <div class="ai-tools">
                 <div class="ai-tool">
-                  <svg viewBox="0 0 48 48" role="img" aria-label="Claude">
+                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                     <g fill="none" stroke="#d97757" stroke-width="4" stroke-linecap="round">
                       <path d="M24 5v38M8 14l32 20M40 14L8 34M13 7l22 34M35 7L13 41"/>
                     </g>
@@ -138,7 +143,7 @@
                   <span>Claude</span>
                 </div>
                 <div class="ai-tool">
-                  <svg viewBox="0 0 48 48" role="img" aria-label="Gemini">
+                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                     <defs>
                       <linearGradient id="geminiGradient" x1="4" y1="42" x2="44" y2="5">
                         <stop offset="0" stop-color="#4796e3"/>
@@ -151,7 +156,7 @@
                   <span>Gemini</span>
                 </div>
                 <div class="ai-tool">
-                  <svg viewBox="0 0 48 48" role="img" aria-label="GPT">
+                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
                     <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round">
                       <path d="M24 6 39 15v18L24 42 9 33V15Z"/>
                       <path d="M24 15 32 20v10l-8 5-8-5V20Z"/>
@@ -259,36 +264,36 @@
       </div>
     </section>
 
-    <section class="projects" id="projetos" tabindex="-1">
+    <section class="projects" id="projetos" tabindex="-1" aria-labelledby="titulo-projetos">
       <div class="wrap">
-        <h2 class="section-title" data-reveal>Projetos no trabalho.</h2>
-        <p class="section-lede" data-reveal>Design que eu criei no Grupo José Augusto Vieira.</p>
+        <h2 class="section-title" id="titulo-projetos" data-reveal>Projetos no trabalho.</h2>
+        <p class="section-lede" data-reveal>Começo pelo Gestor, o case que mostra meu trabalho com tela real. Depois vêm os outros produtos que desenhei na Maratá.</p>
 
         <div class="project-grid work-grid">
           <article class="project-card" data-reveal>
+            <div class="project-art art-gestor" aria-hidden="true"><img src="data:image/webp;base64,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" width="280" height="642" loading="lazy" decoding="async" alt=""></div>
+            <h3><a class="card-link" href="cases/#gestor">Gestor</a></h3>
+            <p>App de campo para acompanhar os serviços e planejar o mês sem depender da planilha feita na mão. O case mostra as telas reais do meu Figma.</p>
+          </article>
+          <article class="project-card" data-reveal>
             <div class="project-art art-fundacao" aria-hidden="true"><span></span></div>
-            <h3><a class="card-link card-link-external" href="https://www.fundacaojav.com.br/">Fundação JAV</a></h3>
-            <p>Criei o design do site institucional da Fundação José Augusto Vieira.</p>
+            <h3><a class="card-link card-link-external" href="https://www.fundacaojav.com.br/">Fundação JAV<span class="sr-only"> (site externo)</span></a></h3>
+            <p>O site institucional da Fundação José Augusto Vieira, com design meu. Está no ar.</p>
+          </article>
+          <article class="project-card" data-reveal>
+            <div class="project-art art-agro" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h3><a class="card-link card-link-external" href="https://play.google.com/store/apps/details?id=com.marataapps.eagro">e-agro<span class="sr-only"> (site externo)</span></a></h3>
+            <p>Sistema para a rotina de quem trabalha no agro. Eu desenhei o fluxo e as telas do app, que está publicado na Google Play.</p>
           </article>
           <article class="project-card" data-reveal>
             <div class="project-art art-talentos" aria-hidden="true"><span></span><span></span><span></span></div>
             <h3>Talentos Maratá</h3>
-            <p>Criei o design do banco de talentos que a empresa usa no recrutamento.</p>
-          </article>
-          <article class="project-card" data-reveal>
-            <div class="project-art art-agro" aria-hidden="true"><span></span><span></span><span></span></div>
-            <h3><a class="card-link card-link-external" href="https://play.google.com/store/apps/details?id=com.marataapps.eagro">e-agro</a></h3>
-            <p>Criei o design de um sistema para a rotina de quem trabalha no agro.</p>
-          </article>
-          <article class="project-card" data-reveal>
-            <div class="project-art art-gestor" aria-hidden="true"><span></span></div>
-            <h3><a class="card-link" href="cases/#gestor">Gestor</a></h3>
-            <p>Criei o design do app que a equipe usa em campo para acompanhar os serviços.</p>
+            <p>Banco de talentos usado no recrutamento da empresa. É uso interno, então não tem página pública para abrir.</p>
           </article>
           <article class="project-card" data-reveal>
             <div class="project-art art-intranet" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <h3>Intranet JAV</h3>
-            <p>Criei o design do portal interno que a equipe usa no dia a dia.</p>
+            <p>Portal interno que a equipe usa no dia a dia. Também é uso interno, sem link público.</p>
           </article>
         </div>
 
@@ -301,59 +306,59 @@
               <span></span><span></span><span></span><span></span>
             </div>
             <h3><a class="card-link" href="cases/#pincel-guia">Pincel Guia</a></h3>
-            <p>Estúdio gratuito para pintura de miniaturas, com cursos, mistura de tintas e estudo de cor.</p>
+            <p>Estúdio gratuito para pintura de miniaturas, com cursos, mistura de tintas e estudo de cor. Está no ar e o case mostra a tela real.</p>
           </article>
           <article class="project-card" data-reveal>
             <div class="project-art art-kotonoha" aria-hidden="true"><span lang="ja">言</span></div>
-            <h3><a class="card-link card-link-external" href="https://github.com/gen1nh/kotonoha">Kotonoha</a></h3>
-            <p>App pessoal que estou criando para aprender japonês, com microlições e revisão espaçada.</p>
+            <h3><a class="card-link card-link-external" href="https://github.com/gen1nh/kotonoha">Kotonoha<span class="sr-only"> (site externo)</span></a></h3>
+            <p>App pessoal para aprender japonês, com microlições e revisão espaçada. Está em construção e o código está aberto no GitHub.</p>
           </article>
           <article class="project-card" data-reveal>
             <div class="project-art art-weight" aria-hidden="true"><span></span></div>
             <h3>WeightGoal</h3>
-            <p>App que fiz para acompanhar minha meta de peso e organizar minhas refeições.</p>
+            <p>App que fiz para acompanhar minha meta de peso e organizar as refeições. É de uso pessoal e continua em evolução.</p>
           </article>
           <article class="project-card" data-reveal>
             <div class="project-art art-nodecam" aria-hidden="true"><span></span></div>
             <h3>NodeCam</h3>
-            <p>Monitoramento e timelapse para minha impressora 3D de resina, sem deixar o PC ligado.</p>
+            <p>Monitoramento e timelapse para minha impressora 3D de resina, sem deixar o PC ligado. Projeto pessoal, feito para o meu uso.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="about" id="sobre" tabindex="-1">
+    <section class="about" id="sobre" tabindex="-1" aria-labelledby="titulo-sobre">
       <div class="wrap about-grid" data-reveal>
-        <h2 class="section-title">Eu gosto de criar enquanto vou mexendo.</h2>
+        <h2 class="section-title" id="titulo-sobre">Eu gosto de criar enquanto vou mexendo.</h2>
         <div class="about-copy">
-          <p>Sou designer gráfico e UI/UX no Grupo José Augusto Vieira, a Maratá, desde outubro de 2024.</p>
-          <p>Trabalho com apps, dashboards e sistemas internos. Quando tenho uma necessidade, eu crio a tela, o código, o site ou o app.</p>
-          <p class="skills">Figma, design system, prototipação, JavaScript e React.</p>
+          <p>Sou designer gráfico e UI/UX no Grupo José Augusto Vieira, a Maratá, desde outubro de 2024. Desenho desde 2021.</p>
+          <p>Trabalho com sistemas internos, dashboards e apps para o agro, pensando em quem usa em campo e em quem confere tudo no escritório. Quando tenho uma necessidade, eu crio a tela, o código, o site ou o app.</p>
+          <p class="skills">No trabalho, desenho no Figma com componentes próprios e protótipo navegável, como no Gestor. Nos projetos próprios, uso JavaScript e React para colocar a tela de pé.</p>
         </div>
       </div>
     </section>
 
-    <section class="contact on-night" id="contato" tabindex="-1">
+    <section class="contact on-night" id="contato" tabindex="-1" aria-labelledby="titulo-contato">
       <div class="wrap" data-reveal>
-        <h2>Vamos conversar?</h2>
+        <h2 id="titulo-contato">Vamos conversar?</h2>
         <p class="lede">Se você tem um produto para desenhar, um fluxo travado ou uma tela que ninguém entende, me chama.</p>
         <div class="contact-links">
-          <a href="https://www.linkedin.com/in/gen1nh/">LinkedIn</a>
-          <a href="https://github.com/gen1nh">GitHub</a>
+          <a href="https://www.linkedin.com/in/gen1nh/">LinkedIn<span class="ext-arrow" aria-hidden="true"></span><span class="sr-only"> (site externo)</span></a>
+          <a href="https://github.com/gen1nh">GitHub<span class="ext-arrow" aria-hidden="true"></span><span class="sr-only"> (site externo)</span></a>
         </div>
-        <p class="foot">Genisson Souza Santana. Lagarto, Sergipe.</p>
       </div>
     </section>
+    <footer class="site-foot">Genisson Souza Santana. Lagarto, Sergipe.</footer>
   </main>
 
-  <a class="jump" id="jumpBtn" href="#projetos" aria-label="Descer para os projetos"><span id="jumpLabel">Projetos</span><span class="jump-arrow" aria-hidden="true">↓</span></a>
   <noscript>
     <style>
       .film{height:auto}
-      .stage{position:relative;height:auto;overflow:visible;background:#f4f4f1;color:#171a1d}
+      .stage{position:relative;height:auto;overflow:hidden;background:var(--paper);color:var(--ink)}
       .scene{position:relative;inset:auto;min-height:100svh;opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;pointer-events:auto}
-      .scene-ai,.scene-end{background:#101315;color:#fff}
-      .mist,.cursor,.scroll-cue,.jump{display:none}
+      .scene-ai,.scene-end{background:var(--night);color:var(--white)}
+      .scene-ai .copy p{color:var(--night-muted)}
+      .mist,.cursor,.scroll-cue,.jump,.ac-orbit{display:none}
       .node{opacity:1;transform:none}
     </style>
   </noscript>

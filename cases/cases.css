@@ -23,8 +23,8 @@ main{position:relative;z-index:1}
   padding:clamp(4.5rem,9vw,8rem) 0;
   scroll-margin-top:5.5rem;
 }
-.case-gestor{background:linear-gradient(180deg,rgba(244,244,241,.72),rgba(236,238,233,.92))}
-.case-pincel{background:var(--night);color:#fff}
+.case-gestor{background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 72%,transparent),color-mix(in srgb,var(--paper-2) 92%,transparent))}
+.case-pincel{background:var(--night);color:var(--white)}
 .case-pincel .lede{color:var(--night-muted)}
 .case-head h2{
   font-size:var(--section);line-height:1;
@@ -46,9 +46,9 @@ figcaption{
 }
 .gestor-shot{margin:0;min-width:0}
 .gestor-shot .shot-frame{
-  position:relative;overflow:hidden;border-radius:1.75rem;
-  border:1px solid var(--line);background:#fbfbf8;
-  box-shadow:0 1.5rem 3rem rgba(38,39,42,.12);
+  position:relative;overflow:hidden;border-radius:var(--radius-m);
+  border:1px solid var(--line);background:var(--paper-bright);
+  box-shadow:0 1.5rem 3rem color-mix(in srgb,var(--gestor-ink) 12%,transparent);
   aspect-ratio:375/920;
 }
 .gestor-shot img{
@@ -56,7 +56,7 @@ figcaption{
 }
 .gestor-shot .shot-frame::after{
   content:"";position:absolute;inset:auto 0 0 0;height:5.5rem;pointer-events:none;
-  background:linear-gradient(180deg,transparent,rgba(251,251,248,.92));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--paper-bright) 92%,transparent));
 }
 .gestor-shot figcaption{margin-top:1rem;font-size:1rem}
 .gestor-shot figcaption strong{display:block;color:var(--ink);font-size:1.0625rem}
@@ -74,15 +74,15 @@ figcaption{
 /* Pincel Guia: tela real do site em moldura de vidro */
 .pincel-visual .browser-frame{
   overflow:hidden;border-radius:var(--radius-l);
-  border:1px solid rgba(255,255,255,.16);
-  box-shadow:0 2.5rem 6rem rgba(0,0,0,.42);
-  background:#111;
+  border:1px solid color-mix(in srgb,var(--white) 16%,transparent);
+  box-shadow:0 2.5rem 6rem color-mix(in srgb,var(--night) 55%,transparent);
+  background:var(--night);
 }
 .pincel-visual img{display:block;width:100%;height:auto}
 .paint-row{display:flex;gap:.9rem;margin-top:2rem}
 .paint{
   width:2.75rem;height:2.75rem;border-radius:50%;
-  box-shadow:inset -.45rem -.6rem 1rem rgba(0,0,0,.22),0 .8rem 1.6rem rgba(0,0,0,.28);
+  box-shadow:inset -.45rem -.6rem 1rem color-mix(in srgb,var(--night) 22%,transparent),0 .8rem 1.6rem color-mix(in srgb,var(--night) 28%,transparent);
 }
 .paint-coral{background:var(--coral)}
 .paint-ochre{background:var(--ochre)}
@@ -109,17 +109,17 @@ figcaption{
 .case-pincel .block p{color:var(--night-muted)}
 .block-learning{
   padding:clamp(2rem,5vw,3.5rem);border-radius:var(--radius-l);
-  background:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.78);
+  background:color-mix(in srgb,var(--white) 68%,transparent);border:1px solid color-mix(in srgb,var(--white) 78%,transparent);
   box-shadow:var(--shadow-soft);
   backdrop-filter:blur(16px) saturate(1.2);
   -webkit-backdrop-filter:blur(16px) saturate(1.2);
 }
 .case-pincel .block-learning{
-  background:rgba(26,31,35,.82);border-color:rgba(255,255,255,.14);
-  box-shadow:0 2.5rem 6rem rgba(0,0,0,.32);
+  background:color-mix(in srgb,var(--night-2) 82%,transparent);border-color:color-mix(in srgb,var(--white) 14%,transparent);
+  box-shadow:0 2.5rem 6rem color-mix(in srgb,var(--night) 42%,transparent);
 }
 .block-learning p{color:var(--ink)}
-.case-pincel .block-learning p{color:#fff}
+.case-pincel .block-learning p{color:var(--white)}
 
 .next-case{
   margin-top:clamp(3rem,7vw,5rem);
@@ -143,4 +143,70 @@ figcaption{
   .intro-links .btn,.case-links .btn{width:100%}
   .next-case{align-items:flex-start;flex-direction:column}
   .next-case .btn{width:100%}
+}
+
+/* Resumo no topo do case: papel, contexto e estado antes da tela */
+.case-summary{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(2rem,5vw,4.5rem);
+  margin-top:clamp(2.5rem,6vw,4rem);
+  padding:clamp(2rem,4vw,3rem) 0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.case-pincel .case-summary{border-color:color-mix(in srgb,var(--white) 18%,transparent)}
+.case-summary dt{font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+.case-summary dd{
+  margin-top:.8rem;font-size:1.2rem;line-height:1.55;
+  letter-spacing:-.015em;color:var(--muted);text-wrap:pretty;
+}
+.case-pincel .case-summary dd{color:var(--night-muted)}
+
+/* Caminho do processo, com o material que já existe no case */
+.process{margin-top:clamp(3rem,7vw,5rem)}
+.process h3{
+  font-size:clamp(1.75rem,3vw,2.375rem);line-height:1.1;
+  letter-spacing:-.04em;font-weight:800;
+}
+.process-path{
+  list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(1.75rem,4vw,3.5rem);margin-top:2.5rem;
+}
+.process-path li{border-top:3px solid var(--accent);padding-top:1.4rem}
+.case-pincel .process-path li{border-top-color:var(--coral)}
+.process-path strong{display:block;font-size:1.35rem;line-height:1.2;letter-spacing:-.03em}
+.process-path span{
+  display:block;margin-top:.7rem;font-size:1.08rem;line-height:1.55;color:var(--muted);
+}
+.case-pincel .process-path span{color:var(--night-muted)}
+
+/* Ampliação das telas do Gestor */
+.shot-open{
+  display:block;width:100%;height:100%;padding:0;border:0;
+  background:none;cursor:zoom-in;
+}
+.shot-open img{width:100%;height:100%}
+.shot-dialog{
+  width:min(34rem,94vw);max-height:94svh;margin:auto;padding:0;
+  border:0;border-radius:var(--radius-m);
+  background:var(--paper);color:var(--ink);
+  box-shadow:var(--shadow);
+}
+.shot-dialog::backdrop{background:color-mix(in srgb,var(--night) 74%,transparent)}
+.shot-dialog-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:1.5rem;
+  padding:1.25rem 1.5rem;
+}
+.shot-dialog-title{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.shot-dialog-close{min-height:3rem;padding:.7rem 1.5rem;font-size:1rem}
+.shot-dialog-scroll{overflow:auto;max-height:calc(94svh - 5.5rem)}
+.shot-dialog-scroll img{display:block;width:100%;height:auto}
+
+@media (max-width:64rem){
+  .case-summary{grid-template-columns:1fr;gap:2rem}
+  .process-path{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shot-open{height:auto}
+  .shot-open img{height:auto}
+}
+@media (max-width:40rem){
+  .process-path{grid-template-columns:1fr}
 }

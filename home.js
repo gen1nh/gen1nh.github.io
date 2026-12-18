@@ -8,25 +8,27 @@ const nodes = [...document.querySelectorAll("[data-node]")];
 const mists = [...document.querySelectorAll(".mist")];
 const openCta = document.querySelector("#openCta");
 const brand = document.querySelector(".brand");
-const openFrame = document.querySelector(".open-frame");
 const orbitItems = [...document.querySelectorAll("[data-depth]")];
 const prompt = "Imagine um fluxo simples para quem está no campo, com internet fraca e pouco tempo.";
 
-/* Platô de leitura: cena nítida por 60% do caminho entre centros.
-   Transição nos 40% restantes, blur máximo de 10px. */
-const PLATEAU = 0.30;
-const TRANSITION = 0.40;
-const MAX_BLUR = 10;
+/* Platô de leitura longo e troca curta e sequencial: a cena que sai
+   some antes de a próxima entrar. No meio do caminho não há texto
+   em contraste baixo para quem parar ali. */
+const PLATEAU = 0.38;
+const TRANSITION = 0.24;
+const maxBlur = () => window.innerWidth <= 840 ? 4 : 6;
 
+/* Temas vêm dos tokens do compartilhado. Trocar o token troca o filme. */
+const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const themes = [
-  ["#f4f4f1", "#171a1d", "#4e585f"],
-  ["#f4f4f1", "#171a1d", "#4e585f"],
-  ["#edf2ef", "#171a1d", "#4c5951"],
-  ["#101315", "#ffffff", "#c3ccd3"],
-  ["#f4f4f1", "#171a1d", "#4e585f"],
-  ["#eef3ec", "#171a1d", "#4c5950"],
-  ["#f1eff4", "#171a1d", "#565160"],
-  ["#101315", "#ffffff", "#c3ccd3"]
+  [token("--paper"), token("--ink"), token("--muted")],
+  [token("--paper"), token("--ink"), token("--muted")],
+  [token("--paper-green"), token("--ink"), token("--muted-green")],
+  [token("--night"), token("--white"), token("--night-muted")],
+  [token("--paper"), token("--ink"), token("--muted")],
+  [token("--paper-mint"), token("--ink"), token("--muted-mint")],
+  [token("--paper-violet"), token("--ink"), token("--muted-violet")],
+  [token("--night"), token("--white"), token("--night-muted")]
 ];
 
 const cursorPath = [
@@ -43,7 +45,11 @@ const cursorPath = [
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t * t * (3 - 2 * t);
-const hex = value => [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+const hex = value => {
+  const raw = value.replace("#", "");
+  const full = raw.length === 3 ? [...raw].map(c => c + c).join("") : raw;
+  return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16));
+};
 const mix = (a, b, t) => {
   const ca = hex(a);
   const cb = hex(b);
@@ -71,20 +77,29 @@ const reveal = (el, value, lift, blurPx) => {
   el.style.filter = value < 1 ? `blur(${(1 - value) * blurPx}px)` : "none";
 };
 
-let introT = 0;
+/* Estado que precisa estar certo mesmo depois de um salto instantâneo
+   para fora do filme, quando nenhum quadro do filme é desenhado. */
+const syncSceneState = position => {
+  const atOpen = position < 0.5;
+  document.body.classList.toggle("at-open", atOpen);
+  document.body.classList.toggle("at-ai", position > 2.5 && position < 3.5);
+  document.body.classList.toggle("film-off", !filmVisible);
+  if (brand) brand.tabIndex = atOpen ? -1 : 0;
+  if (openCta) openCta.tabIndex = atOpen ? 0 : -1;
+};
 
 const render = progress => {
   const position = clamp(progress) * (scenes.length - 1);
   const index = clamp(Math.floor(position), 0, scenes.length - 2);
   const local = clamp(position - index);
 
-  /* Fundo mistura na faixa de transição. Texto troca em degrau curto
-     perto do meio, para não estacionar em contraste baixo. */
+  /* Fundo mistura na faixa curta de troca. A cor do texto vira no
+     instante em que nenhuma cena está visível. */
   const blend = ease(clamp((local - PLATEAU) / TRANSITION));
-  const fgBlend = ease(clamp((local - 0.46) / 0.08));
+  const fgBlend = local < 0.5 ? 0 : 1;
   stage.style.setProperty("--bg", mix(themes[index][0], themes[index + 1][0], blend));
   stage.style.setProperty("--fg", mix(themes[index][1], themes[index + 1][1], fgBlend));
-  stage.style.setProperty("--muted", mix(themes[index][2], themes[index + 1][2], fgBlend));
+  stage.style.setProperty("--scene-muted", mix(themes[index][2], themes[index + 1][2], fgBlend));
 
   mists.forEach((mist, i) => {
     const drift = Math.sin(progress * Math.PI * (1.4 + i * 0.35) + i * 1.7);
@@ -113,9 +128,11 @@ const render = progress => {
     scene.shown = true;
     const distance = position - i;
     const absolute = Math.abs(distance);
-    const t = ease(clamp((absolute - PLATEAU) / TRANSITION));
+    /* Sai de 0,38 a 0,50. Entra de 0,50 a 0,62 do outro lado.
+       As duas nunca dividem a tela em meia opacidade. */
+    const t = ease(clamp((absolute - PLATEAU) / (TRANSITION * 0.58)));
     const opacity = 1 - t;
-    const blur = t * MAX_BLUR;
+    const blur = t * maxBlur();
 
     scene.el.style.opacity = String(opacity);
     scene.el.style.transform = `translate3d(0, ${distance < 0 ? t * 54 : -t * 54}px, 0) scale(${1 - t * 0.028})`;
@@ -124,7 +141,7 @@ const render = progress => {
 
     /* Relógio interno: tudo revelado antes do platô começar.
        inner completa com a cena ainda a 0,32 do centro. */
-    const inner = clamp((distance + PLATEAU + TRANSITION) / (TRANSITION - 0.02));
+    const inner = clamp((distance + PLATEAU + TRANSITION) / 0.38);
 
     if (scene.visual) {
       const lateral = i === 4 ? (1 - inner) * -54 : i === 5 ? (1 - inner) * 54 : 0;
@@ -150,15 +167,13 @@ const render = progress => {
     });
   });
 
-  /* Abertura centralizada: luz e órbita assentam no platô, nome sempre nítido. */
-  const atOpen = position < 0.5;
-  document.body.classList.toggle("at-open", atOpen);
-  brand.tabIndex = atOpen ? -1 : 0;
-  openCta.tabIndex = atOpen ? 0 : -1;
+  syncSceneState(position);
 
   /* IA: prompt digita e fluxo acende antes do platô. */
-  const aiInner = clamp((position - 3 + PLATEAU + TRANSITION) / (TRANSITION - 0.02));
-  const typed = Math.floor(prompt.length * clamp((aiInner - 0.2) / 0.65));
+  const aiInner = clamp((position - 3 + PLATEAU + TRANSITION) / 0.38);
+  const typed = position < 2.3 || position > 3.7
+    ? prompt.length
+    : Math.floor(prompt.length * clamp((aiInner - 0.2) / 0.65));
   if (typed !== lastTyped) {
     lastTyped = typed;
     promptText.textContent = prompt.slice(0, typed);
@@ -174,6 +189,7 @@ const render = progress => {
   const y = lerp(startY, to[0][1], blend);
   cursor.style.transform = `translate3d(${x}vw, ${y}svh, 0)`;
   cursor.style.opacity = String(clamp((6.72 - position) / 0.28) * clamp(position / 0.35));
+  document.dispatchEvent(new CustomEvent("nevoa:film"));
 };
 
 const startMotion = () => {
@@ -196,8 +212,8 @@ const startMotion = () => {
     if (Math.abs(targetProgress - currentProgress) < 0.00008) {
       currentProgress = targetProgress;
     }
-    if (filmVisible) render(currentProgress);
-    if (currentProgress !== targetProgress) {
+    if (filmVisible && !document.hidden) render(currentProgress);
+    if (currentProgress !== targetProgress && !document.hidden) {
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = null;
@@ -210,7 +226,10 @@ const startMotion = () => {
     if (Math.abs(jump) > 0.18) {
       currentProgress = targetProgress - Math.sign(jump) * 0.18;
     }
-    if (!rafId && filmVisible) {
+    /* Salto para fora do filme: sincroniza marca, foco e pausas sem
+       desenhar o filme inteiro. */
+    syncSceneState(targetProgress * (scenes.length - 1));
+    if (!rafId && filmVisible && !document.hidden) {
       lastTime = performance.now();
       rafId = requestAnimationFrame(tick);
     }
@@ -218,8 +237,12 @@ const startMotion = () => {
 
   new IntersectionObserver(entries => {
     filmVisible = entries[0].isIntersecting;
+    syncSceneState(targetProgress * (scenes.length - 1));
     if (filmVisible) request();
   }).observe(film);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) request();
+  });
 
   window.addEventListener("scroll", request, { passive: true });
   window.addEventListener("resize", request);
@@ -227,34 +250,32 @@ const startMotion = () => {
   currentProgress = targetProgress;
   render(currentProgress);
 
-  /* Entrada da abertura: frame abre uma vez, com calma. */
-  if (currentProgress === 0) {
-    const started = performance.now();
-    const intro = now => {
-      introT = ease(clamp((now - started) / 1600));
-      if (filmVisible && currentProgress < PLATEAU / (scenes.length - 1)) render(currentProgress);
-      if (introT < 1) requestAnimationFrame(intro);
-    };
-    requestAnimationFrame(intro);
-  } else {
-    introT = 1;
-  }
 };
 
 if (!reducedQuery.matches && orbitItems.length) {
+  let pointerFrame = null;
+  let pointerX = 0;
+  let pointerY = 0;
   window.addEventListener("pointermove", event => {
-    const x = event.clientX / window.innerWidth - 0.5;
-    const y = event.clientY / window.innerHeight - 0.5;
-    for (const el of orbitItems) {
-      const depth = Number(el.dataset.depth);
-      el.style.translate = `${x * depth}px ${y * depth}px`;
-    }
+    if (!filmVisible || !document.body.classList.contains("at-open")) return;
+    pointerX = event.clientX / window.innerWidth - 0.5;
+    pointerY = event.clientY / window.innerHeight - 0.5;
+    if (pointerFrame) return;
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = null;
+      for (const el of orbitItems) {
+        const depth = Number(el.dataset.depth);
+        el.style.translate = `${pointerX * depth}px ${pointerY * depth}px`;
+      }
+    });
   }, { passive: true });
 }
 
 if (reducedQuery.matches) {
   promptText.textContent = prompt;
   nodes.forEach(node => node.classList.add("on"));
+  if (brand) brand.tabIndex = 0;
+  if (openCta) openCta.tabIndex = 0;
 } else {
   startMotion();
 }
