@@ -39,7 +39,6 @@
       <a href="#sobre">Sobre</a>
       <a href="#contato">Contato</a>
     </nav>
-    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
   </header>
 
 <a class="jump" id="jumpBtn" href="#projetos" aria-label="Descer para os projetos"><span id="jumpLabel">Projetos</span><span class="jump-arrow" aria-hidden="true"></span></a>
@@ -50,37 +49,10 @@
         <div class="mist mist-a" aria-hidden="true"></div>
         <div class="mist mist-b" aria-hidden="true"></div>
         <div class="mist mist-c" aria-hidden="true"></div>
-        <div class="dotgrid" aria-hidden="true"></div>
 
         <article class="scene scene-open is-active" data-scene>
           <div class="ac-aurora" aria-hidden="true"></div>
-          <div class="ac-ring2" aria-hidden="true"></div>
-          <div class="ac-ring" aria-hidden="true"></div>
           <div class="ac-halo" aria-hidden="true"></div>
-          <div class="ac-orbit" aria-hidden="true">
-            <div class="ac-float f-prompt glass" data-depth="14">
-              <div class="bar"></div><div class="bar"></div>
-              <div class="dots"><i class="d1">C</i><i class="d2">G</i><i class="d3">G</i></div>
-            </div>
-            <div class="ac-float f-wire glass" data-depth="20">
-              <div class="w-head"></div>
-              <div class="w-row"><i></i><i></i><i></i></div>
-              <div class="w-line"></div>
-            </div>
-            <div class="ac-float f-flow glass" data-depth="10">
-              <svg viewBox="0 0 160 64" fill="none" aria-hidden="true">
-                <path d="M24 32 C58 8, 102 56, 136 32" stroke="#2f7fc4" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>
-                <circle cx="24" cy="32" r="9" fill="#fff" stroke="#287a55" stroke-width="3"/>
-                <circle cx="80" cy="32" r="9" fill="#fff" stroke="#77679a" stroke-width="3"/>
-                <circle cx="136" cy="32" r="9" fill="#171a1d"/>
-              </svg>
-            </div>
-            <div class="ac-float f-proto glass" data-depth="16">
-              <div class="p-title"></div><div class="p-sub"></div>
-              <div class="p-btn" aria-hidden="true"></div>
-            </div>
-            <div class="ac-float ac-cursor" data-depth="26"></div>
-          </div>
           <div class="open-copy">
             <h1>Geninho</h1>
             <p class="role">UI/UX Designer</p>
@@ -99,10 +71,6 @@
           <div class="visual" aria-hidden="true">
             <div class="task-phone">
               <div class="phone-notch"></div>
-              <div class="route-line"></div>
-              <span class="route-dot start"></span>
-              <span class="route-dot middle"></span>
-              <span class="route-dot end"></span>
             </div>
             <div class="task-card glass">
               <p>Melhorar o fluxo de quem está em campo.</p>
@@ -126,56 +94,6 @@
           </div>
         </article>
 
-        <article class="scene scene-ai" data-scene>
-          <div class="copy">
-            <h2>Imagino com IA.</h2>
-            <p>O fluxo aparece. Os problemas também.</p>
-          </div>
-          <div class="visual" aria-hidden="true">
-            <div class="ai-window glass-dark">
-              <div class="ai-tools">
-                <div class="ai-tool">
-                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                    <g fill="none" stroke="#d97757" stroke-width="4" stroke-linecap="round">
-                      <path d="M24 5v38M8 14l32 20M40 14L8 34M13 7l22 34M35 7L13 41"/>
-                    </g>
-                  </svg>
-                  <span>Claude</span>
-                </div>
-                <div class="ai-tool">
-                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                    <defs>
-                      <linearGradient id="geminiGradient" x1="4" y1="42" x2="44" y2="5">
-                        <stop offset="0" stop-color="#4796e3"/>
-                        <stop offset=".52" stop-color="#9177c7"/>
-                        <stop offset="1" stop-color="#d96570"/>
-                      </linearGradient>
-                    </defs>
-                    <path fill="url(#geminiGradient)" d="M24 2c1.8 13.5 8.5 20.2 22 22-13.5 1.8-20.2 8.5-22 22-1.8-13.5-8.5-20.2-22-22C15.5 22.2 22.2 15.5 24 2Z"/>
-                  </svg>
-                  <span>Gemini</span>
-                </div>
-                <div class="ai-tool">
-                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                    <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round">
-                      <path d="M24 6 39 15v18L24 42 9 33V15Z"/>
-                      <path d="M24 15 32 20v10l-8 5-8-5V20Z"/>
-                      <path d="M24 6v9M39 15l-7 5M39 33l-7-3M24 42v-7M9 33l7-3M9 15l7 5"/>
-                    </g>
-                  </svg>
-                  <span>GPT</span>
-                </div>
-              </div>
-              <p class="prompt"><span id="promptText">Imagine um fluxo simples para quem está no campo, com internet fraca e pouco tempo.</span><i class="caret" aria-hidden="true"></i></p>
-              <div class="flow">
-                <span class="node on" data-node>Início</span><i></i>
-                <span class="node on" data-node>Escolha</span><i></i>
-                <span class="node on" data-node>Confirmação</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
         <article class="scene" data-scene>
           <div class="copy">
             <h2>Depois, desenho.</h2>
@@ -194,10 +112,14 @@
           </div>
         </article>
 
-        <article class="scene" data-scene>
+        <article class="scene scene-proto" data-scene>
           <div class="copy">
             <h2>Coloco para funcionar.</h2>
-            <p>É mexendo que eu enxergo.</p>
+            <p>É mexendo que eu enxergo. A IA, quando entra, entra como alternativa. Quem decide sou eu.</p>
+            <div class="ai-alt">
+              <p>Outro caminho que eu uso: peço pra IA imaginar o fluxo e apontar onde pode travar. Comparo com o que desenhei e decido.</p>
+              <p class="ai-names">Claude, Gemini e GPT</p>
+            </div>
           </div>
           <div class="visual lateral-visual" aria-hidden="true">
             <div class="proto-wrap">
@@ -212,8 +134,7 @@
                   <span class="paint violet"></span>
                 </div>
                 <div class="proto-button">Misturar tintas</div>
-                <span class="proto-link"></span>
-              </div>
+                </div>
               <div class="proto-next">
                 <div class="mixer-orbit"><span></span><span></span><span></span></div>
                 <h3>Misturador</h3>
@@ -253,14 +174,12 @@
           <ol>
             <li>Uma tarefa chega, por exemplo melhorar o fluxo de quem está em campo. Primeiro eu entendo o problema.</li>
             <li>Penso como quem vai usar e imagino os cenários: e se estiver no campo, e se a internet cair, o que ele faz hoje.</li>
-            <li>Imagino com IA, usando Claude, Gemini e GPT. Peço um fluxo simples para quem está no campo, com internet fraca e pouco tempo. O fluxo aparece e os problemas também.</li>
             <li>Depois eu desenho o wireframe. Estrutura antes da cor.</li>
-            <li>Coloco para funcionar num protótipo navegável, como o Pincel Guia. É mexendo que eu enxergo.</li>
+            <li>Coloco para funcionar num protótipo navegável, como o Pincel Guia. É mexendo que eu enxergo. Outro caminho que eu uso é pedir pra IA imaginar o fluxo e apontar onde pode travar, com Claude, Gemini ou GPT. Comparo com o que desenhei e decido. A IA é uma alternativa dentro do processo, não quem desenha por mim.</li>
             <li>Converso com quem usa e com a equipe, ajusto onde a pessoa trava.</li>
             <li>Entrego não apenas uma tela bonita, mas uma tela usável, dinâmica e intuitiva.</li>
           </ol>
         </div>
-        <div class="cursor" id="cursor" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -356,10 +275,8 @@
       .film{height:auto}
       .stage{position:relative;height:auto;overflow:hidden;background:var(--paper);color:var(--ink)}
       .scene{position:relative;inset:auto;min-height:100svh;opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;pointer-events:auto}
-      .scene-ai,.scene-end{background:var(--night);color:var(--white)}
-      .scene-ai .copy p{color:var(--night-muted)}
-      .mist,.cursor,.scroll-cue,.jump,.ac-orbit{display:none}
-      .node{opacity:1;transform:none}
+      .scene-end{background:var(--night);color:var(--white)}
+      .mist,.scroll-cue,.jump{display:none}
     </style>
   </noscript>
   <script src="shared.js"></script>

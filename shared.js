@@ -1,15 +1,13 @@
-/* Casca compartilhada: progresso, salto, foco, reveal e botão flutuante.
+/* Casca compartilhada: salto, foco, reveal e botão flutuante.
    Salto longo é instantâneo. O foco anda junto com a tela visível. */
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const progressBar = document.querySelector("#progressBar");
   const jumpBtn = document.querySelector("#jumpBtn");
   const jumpLabel = document.querySelector("#jumpLabel");
   const jumpMode = document.body.dataset.jump || "";
   const topbar = document.querySelector(".topbar");
   const stage = document.querySelector("#stage");
 
-  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
   /* Reveal só esconde o que ainda está bem abaixo da dobra.
      Sem JavaScript, nada some. Quem chega por âncora vê o destino nítido. */
@@ -62,14 +60,11 @@
       }
     }
     const under = document.elementFromPoint(window.innerWidth / 2, 34);
-    dark = Boolean(under && under.closest(".on-night, .case-pincel, .contact, .scene-ai, .scene-end"));
+    dark = Boolean(under && under.closest(".on-night, .case-pincel, .contact, .scene-end"));
     topbar.classList.toggle("topbar-on-night", dark);
   };
 
   const updateChrome = () => {
-    const doc = document.documentElement;
-    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-    if (progressBar) progressBar.style.width = `${clamp(window.scrollY / max) * 100}%`;
     updateTopbar();
     if (!jumpBtn || !jumpLabel) return;
 

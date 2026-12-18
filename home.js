@@ -2,14 +2,9 @@ const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const film = document.querySelector(".film");
 const stage = document.querySelector("#stage");
 const sceneEls = [...document.querySelectorAll("[data-scene]")];
-const cursor = document.querySelector("#cursor");
-const promptText = document.querySelector("#promptText");
-const nodes = [...document.querySelectorAll("[data-node]")];
 const mists = [...document.querySelectorAll(".mist")];
 const openCta = document.querySelector("#openCta");
 const brand = document.querySelector(".brand");
-const orbitItems = [...document.querySelectorAll("[data-depth]")];
-const prompt = "Imagine um fluxo simples para quem está no campo, com internet fraca e pouco tempo.";
 
 /* Platô de leitura longo e troca curta e sequencial: a cena que sai
    some antes de a próxima entrar. No meio do caminho não há texto
@@ -20,26 +15,16 @@ const maxBlur = () => window.innerWidth <= 840 ? 4 : 6;
 
 /* Temas vêm dos tokens do compartilhado. Trocar o token troca o filme. */
 const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+/* Abertura, tarefa, cenários, desenho, protótipo, conversa e entrega.
+   Só a entrega é escura. Nenhuma ferramenta ganha cena própria. */
 const themes = [
   [token("--paper"), token("--ink"), token("--muted")],
   [token("--paper"), token("--ink"), token("--muted")],
   [token("--paper-green"), token("--ink"), token("--muted-green")],
-  [token("--night"), token("--white"), token("--night-muted")],
   [token("--paper"), token("--ink"), token("--muted")],
   [token("--paper-mint"), token("--ink"), token("--muted-mint")],
   [token("--paper-violet"), token("--ink"), token("--muted-violet")],
   [token("--night"), token("--white"), token("--night-muted")]
-];
-
-const cursorPath = [
-  [[82, 22], [86.5, 18]],
-  [[73, 36], [63, 60]],
-  [[71, 30], [60, 67]],
-  [[60, 22], [82, 22]],
-  [[57, 34], [73, 71]],
-  [[61, 73], [71, 63]],
-  [[67, 38], [58, 63]],
-  [[50, 78], [50, 78]]
 ];
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -69,7 +54,6 @@ const scenes = sceneEls.map(el => ({
 
 let filmVisible = true;
 let lastNear = -1;
-let lastTyped = -1;
 
 const reveal = (el, value, lift, blurPx) => {
   el.style.opacity = String(value);
@@ -82,7 +66,6 @@ const reveal = (el, value, lift, blurPx) => {
 const syncSceneState = position => {
   const atOpen = position < 0.5;
   document.body.classList.toggle("at-open", atOpen);
-  document.body.classList.toggle("at-ai", position > 2.5 && position < 3.5);
   document.body.classList.toggle("film-off", !filmVisible);
   if (brand) brand.tabIndex = atOpen ? -1 : 0;
   if (openCta) openCta.tabIndex = atOpen ? 0 : -1;
@@ -144,7 +127,7 @@ const render = progress => {
     const inner = clamp((distance + PLATEAU + TRANSITION) / 0.38);
 
     if (scene.visual) {
-      const lateral = i === 4 ? (1 - inner) * -54 : i === 5 ? (1 - inner) * 54 : 0;
+      const lateral = i === 3 ? (1 - inner) * -54 : i === 4 ? (1 - inner) * 54 : 0;
       scene.visual.style.transform = `translate3d(${lateral}px, ${(1 - inner) * 30}px, 0)`;
     }
 
@@ -169,26 +152,6 @@ const render = progress => {
 
   syncSceneState(position);
 
-  /* IA: prompt digita e fluxo acende antes do platô. */
-  const aiInner = clamp((position - 3 + PLATEAU + TRANSITION) / 0.38);
-  const typed = position < 2.3 || position > 3.7
-    ? prompt.length
-    : Math.floor(prompt.length * clamp((aiInner - 0.2) / 0.65));
-  if (typed !== lastTyped) {
-    lastTyped = typed;
-    promptText.textContent = prompt.slice(0, typed);
-  }
-  nodes.forEach((node, i) => node.classList.toggle("on", aiInner > 0.55 + i * 0.15));
-
-  const from = cursorPath[index];
-  const to = cursorPath[index + 1];
-  const move = ease(clamp(local / (PLATEAU + TRANSITION)));
-  const startX = lerp(from[0][0], from[1][0], move);
-  const startY = lerp(from[0][1], from[1][1], move);
-  const x = lerp(startX, to[0][0], blend);
-  const y = lerp(startY, to[0][1], blend);
-  cursor.style.transform = `translate3d(${x}vw, ${y}svh, 0)`;
-  cursor.style.opacity = String(clamp((6.72 - position) / 0.28) * clamp(position / 0.35));
   document.dispatchEvent(new CustomEvent("nevoa:film"));
 };
 
@@ -252,28 +215,7 @@ const startMotion = () => {
 
 };
 
-if (!reducedQuery.matches && orbitItems.length) {
-  let pointerFrame = null;
-  let pointerX = 0;
-  let pointerY = 0;
-  window.addEventListener("pointermove", event => {
-    if (!filmVisible || !document.body.classList.contains("at-open")) return;
-    pointerX = event.clientX / window.innerWidth - 0.5;
-    pointerY = event.clientY / window.innerHeight - 0.5;
-    if (pointerFrame) return;
-    pointerFrame = requestAnimationFrame(() => {
-      pointerFrame = null;
-      for (const el of orbitItems) {
-        const depth = Number(el.dataset.depth);
-        el.style.translate = `${pointerX * depth}px ${pointerY * depth}px`;
-      }
-    });
-  }, { passive: true });
-}
-
 if (reducedQuery.matches) {
-  promptText.textContent = prompt;
-  nodes.forEach(node => node.classList.add("on"));
   if (brand) brand.tabIndex = 0;
   if (openCta) openCta.tabIndex = 0;
 } else {
