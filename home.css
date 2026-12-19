@@ -935,3 +935,113 @@ body.has-3d .task-phone,
 body.has-3d .proto-phones,
 body.has-3d .talk-screen{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){#gl3d{display:none}}
+
+/* Correção do 3D e das capas: cartão sem cobrir a tela, wireframe
+   mobile no fio do Gestor e capa padrão e-agro pra todo projeto. */
+.task-card{justify-self:start;width:min(24rem,50%);margin-right:0}
+@media (max-width:840px){
+  .task-card{width:52%;margin-right:0;padding:1.35rem}
+  .task-card p{font-size:1.32rem}
+}
+
+/* Wireframing mobile: estrutura da tela de planejamento do Gestor */
+.wire-phone{
+  position:relative;height:min(36rem,64svh);aspect-ratio:9/18.5;
+  border-radius:2.6rem;background:color-mix(in srgb,var(--white) 88%,transparent);
+  border:2px solid var(--selection);box-shadow:var(--shadow);
+  padding:2.6rem 1.35rem 1.2rem;display:flex;flex-direction:column;gap:1.05rem;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.wire-notch{position:absolute;left:50%;top:.85rem;transform:translateX(-50%);width:4.6rem;height:1.25rem;border-radius:999px;background:var(--night)}
+.wire-phone i{display:block}
+.wire-head{display:flex;align-items:center;gap:.9rem}
+.wire-back{width:1.1rem;height:1.1rem;border-left:3px solid var(--wire-strong);border-bottom:3px solid var(--wire-strong);transform:rotate(45deg);flex:none}
+.wire-head-title{width:46%;height:1.15rem;border-radius:999px;background:var(--wire-strong)}
+.wire-chip{margin-left:auto;width:4.2rem;height:1.7rem;border-radius:999px;border:2px solid var(--wire)}
+.wire-months{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.wire-months i{height:2rem;border-radius:.7rem;background:var(--wire-soft)}
+.wire-months i.is-on{background:var(--accent)}
+.wire-summary{display:grid;gap:.8rem;padding:1.1rem;border-radius:1.1rem;border:2px solid var(--wire)}
+.wire-sum-title{width:52%;height:1rem;border-radius:999px;background:var(--wire-fill)}
+.wire-sum-bar{height:.65rem;border-radius:999px;background:var(--wire-soft);overflow:hidden}
+.wire-sum-bar b{display:block;width:58%;height:100%;border-radius:999px;background:var(--accent)}
+.wire-sum-line{width:74%;height:.8rem;border-radius:999px;background:var(--wire-soft)}
+.wire-search{height:2.6rem;border-radius:.9rem;border:2px solid var(--wire)}
+.wire-rows{display:grid;gap:.8rem}
+.wire-rows i{height:3.4rem;border-radius:1rem;border:2px solid var(--wire)}
+.wire-fab{position:absolute;right:1.35rem;bottom:4.6rem;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--accent);box-shadow:var(--shadow-soft)}
+.wire-bottom{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding-top:.9rem}
+.wire-bottom i{height:.85rem;border-radius:999px;background:var(--wire-soft);width:62%;justify-self:center}
+.wire-bottom i.is-on{background:var(--accent)}
+@media (max-width:840px){.wire-phone{height:min(29rem,52svh);padding:2.3rem 1.1rem 1rem;gap:.85rem}}
+
+/* Capas padrão e-agro: aparelho com a tela real sobre fundo suave */
+.project-art{display:grid;place-items:center}
+.cover-phone{
+  position:relative;height:118%;aspect-ratio:9/18.5;flex:none;
+  transform:translateY(9%) rotate(2.5deg);
+  border:.55rem solid var(--night);border-radius:2.3rem;overflow:hidden;
+  background:var(--white);box-shadow:var(--shadow);
+}
+.cover-phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.art-gestor .cover-main{transform:translate(-38%,9%) rotate(-2.5deg);z-index:2}
+.art-gestor .cover-side{position:absolute;left:50%;top:0;transform:translate(6%,13%) rotate(3deg);height:108%}
+.art-nodecam .cover-phone{transform:translateY(9%) rotate(-2.5deg)}
+.cover-empty{
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+  gap:.65rem;padding:1.6rem 1.35rem 2.6rem;color:var(--ink);
+  background:linear-gradient(170deg,var(--white),color-mix(in srgb,var(--paper-2) 70%,var(--white)));
+}
+.cover-empty strong{font-size:1.85rem;line-height:1.08;letter-spacing:-.04em;font-weight:850;text-wrap:balance}
+.cover-empty span{font-size:.98rem;line-height:1.45;font-weight:700;color:var(--ink-2)}
+.cover-empty .cover-kicker{padding:.45rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:.85rem;font-weight:850;color:var(--ink)}
+.cover-empty .cover-ask{margin-top:.6rem;font-size:.88rem;font-weight:750;color:var(--muted)}
+.cover-kanji{font-size:4.6rem;line-height:1;font-weight:600;color:#40372e}
+.cover-browser{
+  position:relative;width:min(36rem,86%);aspect-ratio:16/10.4;flex:none;
+  transform:translateY(7%) rotate(-1.2deg);
+  border-radius:1.4rem;overflow:hidden;background:var(--white);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;
+}
+.browser-bar{display:flex;align-items:center;gap:.45rem;padding:.7rem 1rem;background:color-mix(in srgb,var(--ink) 6%,var(--white));flex:none}
+.browser-bar i{width:.72rem;height:.72rem;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.browser-bar span{margin-left:.8rem;padding:.32rem .9rem;border-radius:999px;background:var(--white);font-size:.85rem;font-weight:750;color:var(--muted)}
+.cover-browser>img{flex:1;min-height:0;width:100%;object-fit:cover;object-position:top center}
+.art-pincel{background:linear-gradient(145deg,#e9e4da,#cfc4b2)}
+.art-fundacao{background:linear-gradient(145deg,#eef3ec,#bfd8c6)}
+.fundacao-screen{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  gap:1.1rem;padding:clamp(1.6rem,3.4vw,2.6rem);background:#0c4a2e;color:var(--white);
+}
+.fundacao-screen .fundacao-name{font-size:.98rem;line-height:1.35;font-weight:800}
+.fundacao-screen strong{font-size:clamp(1.55rem,3vw,2.5rem);line-height:1.14;letter-spacing:-.035em;font-weight:850;text-wrap:balance;max-width:26rem}
+.fundacao-screen em{font-style:normal;color:#f2c41c}
+.fundacao-screen .fundacao-numbers{display:flex;gap:2.2rem;flex-wrap:wrap}
+.fundacao-screen .fundacao-numbers span{display:flex;flex-direction:column;gap:.15rem;font-size:.9rem;color:color-mix(in srgb,var(--white) 82%,transparent)}
+.fundacao-screen .fundacao-numbers b{font-size:1.25rem;color:var(--white)}
+@media (max-width:840px){
+  .cover-phone{height:112%}
+  .cover-browser{width:90%}
+  .fundacao-screen{gap:.85rem}
+}
+
+/* Resets das capas: regras antigas de arte abstrata não vazam pra dentro do aparelho */
+.project-art .cover-phone img{left:0;top:0;transform:none;border-radius:0;box-shadow:none}
+.project-art .cover-empty span{position:static;width:auto;height:auto;transform:none;background:none;border:0;border-radius:0}
+.project-art .cover-empty .cover-kicker{padding:.45rem .8rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cover-empty{justify-content:center;padding:2rem 1.35rem 5rem}
+.project-art .browser-bar i{position:static;width:.72rem;height:.72rem;border:0;transform:none}
+.project-art .browser-bar span{position:static;width:auto;height:auto;transform:none;border:0}
+.project-art .fundacao-screen span{position:static;width:auto;height:auto;transform:none;border:0;border-radius:0;background:none}
+.fundacao-screen{gap:.8rem;padding:1.5rem 2rem}
+.fundacao-screen strong{font-size:clamp(1.4rem,2.6vw,2.15rem)}
+.cover-browser{aspect-ratio:16/11}
+.cover-empty .cover-kanji{font-size:4.6rem;line-height:1;font-weight:600}
+.project-art .browser-bar span{background:var(--white);color:var(--muted)}
+@media (max-width:840px){.wire-phone{height:min(26rem,46svh)}}
+.phone-notch{width:min(5rem,38%)}
+.art-gestor .cover-phone{height:132%}
+.art-gestor .cover-side{height:120%}
+.cover-empty{padding-bottom:3.2rem}
+.cover-empty strong{font-size:1.7rem}
+@media (max-width:840px){.wire-phone{height:min(24rem,43svh)}}

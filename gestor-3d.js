@@ -84,9 +84,10 @@
       bevelSize: 0.05, bevelSegments: 3, curveSegments: 24
     });
     bodyGeo.translate(0, 0, -D / 2);
-    phone.add(new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({
-      color: 0x1b1e24, roughness: 0.38, metalness: 0.55
-    })));
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0x1b1e24, roughness: 0.38, metalness: 0.55, transparent: true
+    });
+    phone.add(new THREE.Mesh(bodyGeo, bodyMat));
 
     /* Telas reais já presentes na página, na ordem das cenas:
        tarefa (sugestões), protótipo (planejamento), conversa (finalizado). */
@@ -98,8 +99,22 @@
     if (sources.some(img => !img)) return;
     const manager = new THREE.LoadingManager();
     const loader = new THREE.TextureLoader(manager);
+    const screenAspect = (W - 0.24) / (H - 0.24);
     const screens = sources.map((img, i) => {
-      const tex = loader.load(img.currentSrc || img.src);
+      const tex = loader.load(img.currentSrc || img.src, t => {
+        /* Corte proporcional, igual ao object-fit: cover das telas 2D.
+           As capturas são mais altas que a tela do aparelho, então só
+           a parte de cima aparece, sem espremer nem esticar nada. */
+        const imgAspect = t.image.width / t.image.height;
+        if (imgAspect < screenAspect) {
+          t.repeat.set(1, imgAspect / screenAspect);
+          t.offset.set(0, 1 - t.repeat.y);
+        } else {
+          t.repeat.set(screenAspect / imgAspect, 1);
+          t.offset.set((1 - t.repeat.x) / 2, 0);
+        }
+        t.needsUpdate = true;
+      });
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 8;
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: i === 0 ? 1 : 0 });
@@ -115,12 +130,13 @@
       phone.add(mesh);
       return mat;
     });
+    const pillMat = new THREE.MeshBasicMaterial({ color: 0x0c0e12, transparent: true });
     const pill = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.09, 0.42, 4, 12),
-      new THREE.MeshBasicMaterial({ color: 0x0c0e12 })
+      new THREE.CapsuleGeometry(0.07, 0.34, 4, 12),
+      pillMat
     );
     pill.rotation.z = Math.PI / 2;
-    pill.position.set(0, H / 2 - 0.34, D / 2 + 0.07);
+    pill.position.set(0, H / 2 - 0.3, D / 2 + 0.07);
     phone.add(pill);
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(2.1, 40),
@@ -178,37 +194,105 @@
       target = clamp(-rect.top / total) * 6; /* posição 0 a 6, uma por cena */
     };
 
-    /* Presença do aparelho: entra na tarefa, sai nas cenas sem Gestor,
-       volta no protótipo, fica na conversa e sai na entrega. */
-    const presence = p =>
-      Math.max(
-        smooth(0.5, 0.95, p) * (1 - smooth(1.45, 1.9, p)),
-        smooth(3.5, 3.95, p) * (1 - smooth(5.45, 5.9, p))
+    /* O aparelho mora na grade da cena: a posição vem do retângulo
+       da coluna visual de cada cena do Gestor, não de um número fixo
+       do mundo 3D. Assim ele nunca invade o texto, a timeline nem
+       a borda da tela, em nenhum tamanho. */
+    const sceneEls = [...document.querySelectorAll("[data-scene]")];
+    const anchors = [
+      { el: sceneEls[1].querySelector(".visual"), x: 0.74, w: 0.42 },
+      { el: sceneEls[4].querySelector(".visual"), x: 0.6, w: 0.44 },
+      { el: sceneEls[5].querySelector(".visual"), x: 0.5, w: 0.42 }
+    ];
+    const anchorAt = a => {
+      const stageRect = stage.getBoundingClientRect();
+      const r = a.el.getBoundingClientRect();
+      const mobile = stageRect.width <= 840;
+      /* No celular o protótipo divide a tela com o cartão da IA e o
+         botão flutuante: aparelho menor e reserva maior embaixo. */
+      const reserveBottom = mobile ? (a === anchors[1] ? 100 : 118) : 36;
+      const wFrac = mobile && a === anchors[1] ? 0.3 : a.w;
+      const phoneH = Math.min(
+        r.height * 0.98,
+        stageRect.height * 0.84,
+        stageRect.height - reserveBottom - 84,
+        (r.width * wFrac) / (W / H)
       );
+      let cy = Math.min(
+        Math.max(r.top - stageRect.top + r.height / 2, 84 + phoneH / 2),
+        stageRect.height - reserveBottom - phoneH / 2
+      );
+      if (mobile) {
+        const copy = a.el.closest("[data-scene]")?.querySelector(".copy");
+        if (copy) {
+          const topLimit = copy.getBoundingClientRect().bottom - stageRect.top + 10;
+          cy = Math.max(cy, topLimit + phoneH / 2);
+          cy = Math.min(cy, stageRect.height - reserveBottom - phoneH / 2);
+        }
+      }
+      return {
+        cx: r.left - stageRect.left + r.width * (mobile && a === anchors[1] ? 0.38 : a.x),
+        cy,
+        phoneH,
+        stageW: stageRect.width,
+        stageH: stageRect.height
+      };
+    };
+
+    /* Presença só onde o Gestor está em cena, na mesma janela de
+       opacidade das cenas: tarefa sozinha, protótipo e conversa
+       contínuos. Fora disso o aparelho some por completo, nunca
+       fica cortado na borda de outra cena. */
+    const presence = p => {
+      const task = 1 - smooth(0.34, 0.5, Math.abs(p - 1));
+      const protoTalk = p < 4 ? 1 - smooth(0.34, 0.5, 4 - p)
+        : p > 5 ? 1 - smooth(0.34, 0.5, p - 5)
+        : 1;
+      return Math.max(task, protoTalk);
+    };
 
     const draw = now => {
       const p = progress;
       const pres = presence(p);
-      const mobile = innerWidth <= 840;
-      const baseX = mobile ? 0.55 : 2.55;
-      phone.position.x = lerp(7.5, baseX, pres);
-      phone.position.y = (mobile ? -1.7 : 0) + Math.sin(now * 0.0011) * 0.07 * pres;
-      phone.rotation.y = lerp(-1.15, -0.3, pres)
-        + smooth(3.6, 4.4, p) * 0.42 - smooth(4.6, 5.4, p) * 0.3
-        + dragY + hoverX * 0.08 * pres;
-      phone.rotation.x = lerp(0.22, 0.04, pres) + hoverY * 0.04 * pres;
-      phone.rotation.z = lerp(0.1, -0.03, pres);
-      const scale = (mobile ? 0.6 : 0.92) * (0.82 + pres * 0.18);
-      phone.scale.setScalar(scale);
+      phone.visible = pres > 0.01;
+      shadow.visible = pres > 0.01;
+      if (!phone.visible) { renderer.render(scene, camera); return pres; }
+
+      /* Âncora da cena atual. Entre protótipo e conversa o aparelho
+         desliza de um lugar pro outro trocando de tela no caminho. */
+      let anchor;
+      if (p < 2.5) anchor = anchorAt(anchors[0]);
+      else {
+        const a = anchorAt(anchors[1]), b = anchorAt(anchors[2]);
+        const t = smooth(4.34, 4.66, p);
+        anchor = {
+          cx: lerp(a.cx, b.cx, t), cy: lerp(a.cy, b.cy, t),
+          phoneH: lerp(a.phoneH, b.phoneH, t),
+          stageW: a.stageW, stageH: a.stageH
+        };
+      }
+      const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      const visW = visH * camera.aspect;
+      const scale = (anchor.phoneH / anchor.stageH) * visH / H;
+      const entry = 1 - pres;
+      phone.position.x = (anchor.cx / anchor.stageW - 0.5) * visW + entry * visW * 0.06;
+      phone.position.y = (0.5 - anchor.cy / anchor.stageH) * visH
+        + Math.sin(now * 0.0011) * 0.05 * pres;
+      phone.rotation.y = -0.18 - entry * 0.85 + dragY + hoverX * 0.08 * pres;
+      phone.rotation.x = 0.04 + entry * 0.14 + hoverY * 0.04 * pres;
+      phone.rotation.z = -0.03 + entry * 0.1;
+      phone.scale.setScalar(scale * (0.94 + pres * 0.06));
       shadow.position.x = phone.position.x;
+      shadow.position.y = phone.position.y - (H * scale) / 2 - 0.14;
       shadow.material.opacity = 0.08 * pres;
-      shadow.scale.setScalar(scale);
-      /* Tela dominante por cena, com troca suave no caminho. */
-      const wTask = 1 - smooth(2.6, 3.8, p);
-      const wTalk = smooth(4.45, 4.85, p);
-      screens[0].opacity = wTask;
-      screens[1].opacity = (1 - wTask) * (1 - wTalk);
-      screens[2].opacity = wTalk;
+      shadow.scale.set(scale, scale * 0.32, 1);
+      /* Tela de cada cena, troca suave entre protótipo e conversa. */
+      const wTalk = smooth(4.34, 4.66, p);
+      bodyMat.opacity = pres;
+      pillMat.opacity = pres;
+      screens[0].opacity = (p < 2.5 ? 1 : 0) * pres;
+      screens[1].opacity = (p < 2.5 ? 0 : 1 - wTalk) * pres;
+      screens[2].opacity = (p < 2.5 ? 0 : wTalk) * pres;
       renderer.render(scene, camera);
       return pres;
     };
