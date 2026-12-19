@@ -927,3 +927,11 @@ body.film-off .timeline,body.film-done .timeline{opacity:0!important;visibility:
   .task-card p{font-size:1.45rem}
 }
 @media (min-width:1101px){.task-card{margin-right:min(15rem,38%)}}
+
+/* Celular 3D nas cenas do Gestor. Canvas atrás das cenas, texto e
+   balões por cima. Sem 3D, as telas 2D atuais continuam. */
+#gl3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+body.has-3d .task-phone,
+body.has-3d .proto-phones,
+body.has-3d .talk-screen{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){#gl3d{display:none}}
