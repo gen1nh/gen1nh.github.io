@@ -5,13 +5,17 @@ const sceneEls = [...document.querySelectorAll("[data-scene]")];
 const mists = [...document.querySelectorAll(".mist")];
 const openCta = document.querySelector("#openCta");
 const brand = document.querySelector(".brand");
+const stepCount = document.querySelector("#stepCount");
+const stepName = document.querySelector("#stepName");
+const stepPills = [...document.querySelectorAll(".step-pills i")];
+const stepNames = ["A tarefa", "Quem usa", "O desenho", "O protótipo", "A conversa", "A entrega"];
 
 /* Platô de leitura longo e troca curta e sequencial: a cena que sai
    some antes de a próxima entrar. No meio do caminho não há texto
    em contraste baixo para quem parar ali. */
 const PLATEAU = 0.38;
 const TRANSITION = 0.24;
-const maxBlur = () => window.innerWidth <= 840 ? 4 : 6;
+const maxBlur = () => 0;
 
 /* Temas vêm dos tokens do compartilhado. Trocar o token troca o filme. */
 const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -44,7 +48,8 @@ const mix = (a, b, t) => {
 /* Referências cacheadas uma vez, fora do loop de render. */
 const scenes = sceneEls.map(el => ({
   el,
-  visual: el.querySelector(".visual, .end-copy"),
+  copy: el.querySelector(".copy, .open-copy, .end-copy"),
+  visual: el.querySelector(".visual"),
   notes: [...el.querySelectorAll(".note")],
   draws: [...el.querySelectorAll(".draw")],
   protoNext: el.querySelector(".proto-next"),
@@ -113,12 +118,12 @@ const render = progress => {
     const absolute = Math.abs(distance);
     /* Sai de 0,38 a 0,50. Entra de 0,50 a 0,62 do outro lado.
        As duas nunca dividem a tela em meia opacidade. */
-    const t = ease(clamp((absolute - PLATEAU) / (TRANSITION * 0.58)));
+    const t = ease(clamp((absolute - PLATEAU) / TRANSITION));
     const opacity = 1 - t;
-    const blur = t * maxBlur();
+    const blur = t * maxBlur() * 0.55;
 
     scene.el.style.opacity = String(opacity);
-    scene.el.style.transform = `translate3d(0, ${distance < 0 ? t * 54 : -t * 54}px, 0) scale(${1 - t * 0.028})`;
+    scene.el.style.transform = `translate3d(0, ${distance < 0 ? t * 26 : -t * 26}px, 0) scale(${1 - t * 0.014})`;
     scene.el.style.filter = blur > 0.15 ? `blur(${blur}px)` : "none";
     scene.el.classList.toggle("is-active", opacity > 0.015);
 
@@ -126,9 +131,22 @@ const render = progress => {
        inner completa com a cena ainda a 0,32 do centro. */
     const inner = clamp((distance + PLATEAU + TRANSITION) / 0.38);
 
+    /* Texto vem da esquerda, prova vem da direita. Na saída, cada um
+       volta para o seu lado. A sobreposição acontece só na troca. */
+    const side = window.innerWidth <= 840 ? 46 : 96;
+    const enter = 1 - ease(inner);
+    const exit = distance > 0 ? t : 0;
+    if (scene.copy) {
+      const x = -enter * side + exit * side * 0.72;
+      const y = enter * 24 - exit * 18;
+      scene.copy.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 - enter * 0.018 - exit * 0.012})`;
+      scene.copy.style.opacity = String(clamp(1 - enter * 0.92));
+    }
     if (scene.visual) {
-      const lateral = i === 3 ? (1 - inner) * -54 : i === 4 ? (1 - inner) * 54 : 0;
-      scene.visual.style.transform = `translate3d(${lateral}px, ${(1 - inner) * 30}px, 0)`;
+      const x = enter * side - exit * side * 0.72;
+      const y = enter * 34 + exit * 20;
+      scene.visual.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 - enter * 0.035 - exit * 0.02}) rotate(${enter * 1.1 + exit * 0.7}deg)`;
+      scene.visual.style.opacity = String(clamp(1 - enter * 0.88));
     }
 
     scene.notes.forEach((note, n) => {
@@ -151,6 +169,14 @@ const render = progress => {
   });
 
   syncSceneState(position);
+  const step = clamp(Math.round(position), 0, scenes.length - 1);
+  stage.dataset.step = String(step);
+  document.body.classList.toggle("film-done", position > 5.55);
+  if (step > 0 && stepCount && stepName) {
+    stepCount.textContent = String(step).padStart(2, "0");
+    stepName.textContent = stepNames[step - 1];
+    stepPills.forEach((pill, n) => pill.classList.toggle("is-current", n === step - 1));
+  }
 
   document.dispatchEvent(new CustomEvent("nevoa:film"));
 };

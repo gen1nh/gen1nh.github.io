@@ -212,3 +212,20 @@ figcaption{
   .next-case{align-items:flex-start;flex-direction:column}
   .next-case .btn{width:100%}
 }
+
+
+/* Etapas numeradas sem linha: número em pílula, texto com respiro. */
+.process-path{counter-reset:etapa}
+.process-path li{counter-increment:etapa}
+.process-path strong::before{
+  content:counter(etapa,decimal-leading-zero);
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:2.6rem;height:2.6rem;padding:0 .7rem;margin-right:1rem;
+  border-radius:999px;background:var(--ink);color:var(--white);
+  font-size:1rem;font-weight:850;vertical-align:.35rem;
+}
+.case-pincel .process-path strong::before{background:var(--white);color:var(--night)}
+.block strong,.case-summary strong{font-weight:850}
+@media (prefers-reduced-motion:reduce){
+  [data-reveal]{transform:none!important;opacity:1!important;filter:none!important}
+}

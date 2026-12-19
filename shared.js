@@ -12,6 +12,9 @@
   /* Reveal só esconde o que ainda está bem abaixo da dobra.
      Sem JavaScript, nada some. Quem chega por âncora vê o destino nítido. */
   const revealEls = [...document.querySelectorAll("[data-reveal]")];
+  revealEls.forEach((el, i) => {
+    if (!el.dataset.dir) el.dataset.dir = i % 2 ? "right" : "left";
+  });
   const revealNow = (el, instant = false) => {
     if (instant) el.classList.add("reveal-instant");
     el.classList.remove("reveal-wait");

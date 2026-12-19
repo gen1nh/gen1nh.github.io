@@ -312,3 +312,15 @@ html.instant-chrome .topbar,html.instant-chrome .brand{transition:none!important
   .btn:hover,.open-cta:hover,.contact-links a:hover{transform:none}
   @view-transition{navigation:none}
 }
+
+
+/* Movimento lateral contido: blocos entram do lado da leitura ou da prova.
+   Sem linha decorativa. O destino final é sempre o mesmo lugar legível. */
+[data-reveal][data-dir="left"].reveal-wait{transform:translate3d(-3.5rem,1rem,0)}
+[data-reveal][data-dir="right"].reveal-wait{transform:translate3d(3.5rem,1rem,0)}
+[data-reveal]{transition-duration:.85s}
+.project-card[data-reveal]{transition-duration:1s}
+@media (max-width:840px){
+  [data-reveal][data-dir="left"].reveal-wait{transform:translate3d(-1.75rem,.85rem,0)}
+  [data-reveal][data-dir="right"].reveal-wait{transform:translate3d(1.75rem,.85rem,0)}
+}
