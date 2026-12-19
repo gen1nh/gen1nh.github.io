@@ -112,16 +112,40 @@
   /* Salto na mesma página: histórico, foco no destino e distância honesta.
      Longo vai direto, curto desliza. O destino já nasce nítido. */
   let anchorGuardUntil = 0;
+  /* Salto desliza com easing longo e macio, para cima ou para baixo.
+     Distância enorme continua direta, para não atravessar o filme. */
+  let scrollAnim = null;
+  const smoothScrollTo = top => {
+    if (scrollAnim) cancelAnimationFrame(scrollAnim);
+    const start = window.scrollY;
+    const distance = top - start;
+    const duration = Math.min(1500, Math.max(650, Math.abs(distance) * 0.5));
+    const t0 = performance.now();
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    window.addEventListener("wheel", cancel, { once: true, passive: true });
+    window.addEventListener("touchstart", cancel, { once: true, passive: true });
+    const frame = now => {
+      if (cancelled) { scrollAnim = null; return; }
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      window.scrollTo(0, start + distance * eased);
+      scrollAnim = p < 1 ? requestAnimationFrame(frame) : null;
+    };
+    scrollAnim = requestAnimationFrame(frame);
+  };
   const goTo = (target, { focus = true, push = null } = {}) => {
-    const distance = Math.abs(target.getBoundingClientRect().top);
-    const behavior = reduced.matches || distance > window.innerHeight * 1.5 ? "instant" : "smooth";
-    if (behavior === "instant") {
+    const rect = target.getBoundingClientRect();
+    const distance = Math.abs(rect.top);
+    anchorGuardUntil = performance.now() + 1700;
+    revealAround(target);
+    if (reduced.matches || distance > window.innerHeight * 6) {
       document.documentElement.classList.add("instant-chrome");
       requestAnimationFrame(() => document.documentElement.classList.remove("instant-chrome"));
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    } else {
+      smoothScrollTo(window.scrollY + rect.top);
     }
-    anchorGuardUntil = performance.now() + 700;
-    revealAround(target);
-    target.scrollIntoView({ behavior, block: "start" });
     if (push) history.pushState(null, "", push);
     if (focus && target.hasAttribute("tabindex")) {
       target.focus({ preventScroll: true });
@@ -214,6 +238,30 @@
         dialog.showModal();
         dialog.querySelector(".shot-dialog-scroll").scrollTop = 0;
       });
+    });
+  }
+
+  /* Interação ao mouse e ao toque: cartão inclina de leve seguindo
+     o ponteiro, botão chega um pouco para perto. Teclado tem o
+     mesmo retorno pelo foco visível e pelo hover do cartão. */
+  if (!reduced.matches && window.matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll(".project-card, .gestor-shot, .pincel-visual").forEach(card => {
+      card.addEventListener("pointermove", event => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(1100px) rotateY(${x * 3.2}deg) rotateX(${-y * 3.2}deg) translateY(-.3rem)`;
+      });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    });
+    document.querySelectorAll(".btn, .open-cta, .contact-links a").forEach(btn => {
+      btn.addEventListener("pointermove", event => {
+        const rect = btn.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        btn.style.transform = `translate(${x * 10}px, ${y * 8 - 3}px)`;
+      });
+      btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
     });
   }
 

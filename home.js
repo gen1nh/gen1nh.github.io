@@ -5,9 +5,8 @@ const sceneEls = [...document.querySelectorAll("[data-scene]")];
 const mists = [...document.querySelectorAll(".mist")];
 const openCta = document.querySelector("#openCta");
 const brand = document.querySelector(".brand");
-const stepCount = document.querySelector("#stepCount");
-const stepName = document.querySelector("#stepName");
-const stepPills = [...document.querySelectorAll(".step-pills i")];
+const tlSteps = [...document.querySelectorAll(".tl-step")];
+const tlFill = document.querySelector("#tlFill");
 const stepNames = ["A tarefa", "Quem usa", "O desenho", "O protótipo", "A conversa", "A entrega"];
 
 /* Platô de leitura longo e troca curta e sequencial: a cena que sai
@@ -53,7 +52,7 @@ const scenes = sceneEls.map(el => ({
   notes: [...el.querySelectorAll(".note")],
   draws: [...el.querySelectorAll(".draw")],
   protoNext: el.querySelector(".proto-next"),
-  comments: [...el.querySelectorAll(".comment, .pin")],
+  comments: [...el.querySelectorAll(".fig-comment")],
   shown: null
 }));
 
@@ -116,10 +115,11 @@ const render = progress => {
     scene.shown = true;
     const distance = position - i;
     const absolute = Math.abs(distance);
-    /* Sai de 0,38 a 0,50. Entra de 0,50 a 0,62 do outro lado.
-       As duas nunca dividem a tela em meia opacidade. */
-    const t = ease(clamp((absolute - PLATEAU) / TRANSITION));
-    const opacity = 1 - t;
+    /* Troca sequencial: quem sai some por completo antes de quem
+       entra aparecer. Parar no meio nunca sobrepõe dois textos. */
+    const t = ease(clamp((absolute - 0.34) / 0.16));
+    const opacity = distance > 0 ? 1 - ease(clamp((distance - 0.34) / 0.16))
+                                 : ease(clamp((distance + 0.5) / 0.16));
     const blur = t * maxBlur() * 0.55;
 
     scene.el.style.opacity = String(opacity);
@@ -133,20 +133,32 @@ const render = progress => {
 
     /* Texto vem da esquerda, prova vem da direita. Na saída, cada um
        volta para o seu lado. A sobreposição acontece só na troca. */
-    const side = window.innerWidth <= 840 ? 46 : 96;
+    /* Entrada variada por cena: cada etapa chega de um lugar.
+       Texto e prova vêm de lados opostos e saem cruzando. */
+    const dirs = [
+      { copy: [0, 1], visual: [0, 1] },
+      { copy: [-1, 0.25], visual: [1, -0.3] },
+      { copy: [1, -0.2], visual: [-1, 0.35] },
+      { copy: [-1, -0.45], visual: [1, 0.5] },
+      { copy: [1, 0.4], visual: [-1, -0.4] },
+      { copy: [-1, 0.55], visual: [1, -0.55] },
+      { copy: [0, -1], visual: [0, 1] }
+    ];
+    const dir = dirs[i] || dirs[1];
+    const side = window.innerWidth <= 840 ? 52 : 110;
     const enter = 1 - ease(inner);
     const exit = distance > 0 ? t : 0;
     if (scene.copy) {
-      const x = -enter * side + exit * side * 0.72;
-      const y = enter * 24 - exit * 18;
-      scene.copy.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 - enter * 0.018 - exit * 0.012})`;
-      scene.copy.style.opacity = String(clamp(1 - enter * 0.92));
+      const x = (enter * dir.copy[0] - exit * dir.copy[0] * 0.8) * side;
+      const y = (enter * dir.copy[1] - exit * dir.copy[1] * 0.8) * side * 0.55;
+      scene.copy.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 - enter * 0.02 - exit * 0.014}) rotate(${enter * dir.copy[0] * -1.2}deg)`;
+      scene.copy.style.opacity = String(clamp(1 - enter * 0.95));
     }
     if (scene.visual) {
-      const x = enter * side - exit * side * 0.72;
-      const y = enter * 34 + exit * 20;
-      scene.visual.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 - enter * 0.035 - exit * 0.02}) rotate(${enter * 1.1 + exit * 0.7}deg)`;
-      scene.visual.style.opacity = String(clamp(1 - enter * 0.88));
+      const x = (enter * dir.visual[0] - exit * dir.visual[0] * 0.8) * side;
+      const y = (enter * dir.visual[1] - exit * dir.visual[1] * 0.8) * side * 0.55;
+      scene.visual.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${1 - enter * 0.04 - exit * 0.022}) rotate(${enter * dir.visual[0] * 1.6 + exit * dir.visual[0]}deg)`;
+      scene.visual.style.opacity = String(clamp(1 - enter * 0.92));
     }
 
     scene.notes.forEach((note, n) => {
@@ -164,7 +176,11 @@ const render = progress => {
       scene.protoNext.style.filter = value < 1 ? `blur(${(1 - value) * 9}px)` : "none";
     }
     scene.comments.forEach((el, n) => {
-      reveal(el, ease(clamp((inner - 0.25 - n * 0.13) / 0.3)), 24, 6);
+      const value = ease(clamp((inner - 0.3 - n * 0.22) / 0.32));
+      const from = n % 2 ? 1 : -1;
+      el.style.opacity = String(value);
+      el.style.translate = `${(1 - value) * from * 64}px ${(1 - value) * 20}px`;
+      el.style.scale = String(0.86 + value * 0.14);
     });
   });
 
@@ -172,10 +188,16 @@ const render = progress => {
   const step = clamp(Math.round(position), 0, scenes.length - 1);
   stage.dataset.step = String(step);
   document.body.classList.toggle("film-done", position > 5.55);
-  if (step > 0 && stepCount && stepName) {
-    stepCount.textContent = String(step).padStart(2, "0");
-    stepName.textContent = stepNames[step - 1];
-    stepPills.forEach((pill, n) => pill.classList.toggle("is-current", n === step - 1));
+  tlSteps.forEach((btn, n) => {
+    btn.classList.toggle("is-current", n === step - 1);
+    btn.classList.toggle("is-done", n < step - 1);
+    if (n === step - 1) btn.setAttribute("aria-current", "step");
+    else btn.removeAttribute("aria-current");
+  });
+  if (tlFill) {
+    const pct = `${clamp((position - 1) / 5) * 100}%`;
+    if (window.innerWidth <= 840) { tlFill.style.width = pct; tlFill.style.height = "100%"; }
+    else { tlFill.style.height = pct; tlFill.style.width = "100%"; }
   }
 
   document.dispatchEvent(new CustomEvent("nevoa:film"));
@@ -196,7 +218,7 @@ const startMotion = () => {
   const tick = now => {
     const delta = clamp(now - lastTime, 0, 50);
     lastTime = now;
-    const damping = 1 - Math.exp(-delta / 72);
+    const damping = 1 - Math.exp(-delta / 150);
     currentProgress += (targetProgress - currentProgress) * damping;
     if (Math.abs(targetProgress - currentProgress) < 0.00008) {
       currentProgress = targetProgress;
@@ -250,3 +272,92 @@ if (reducedQuery.matches) {
 
 /* Se a preferência mudar com a página aberta, recarrega no modo certo. */
 reducedQuery.addEventListener("change", () => window.location.reload());
+
+/* Timeline clicável e indicativo de rolar: desliza até a cena
+   com easing longo, sem brusquidão. Teclado usa os mesmos botões. */
+const goToScene = index => {
+  const total = Math.max(1, film.offsetHeight - window.innerHeight);
+  const top = film.offsetTop + (index / (scenes.length - 1)) * total;
+  if (reducedQuery.matches) { window.scrollTo({ top, behavior: "instant" }); return; }
+  const start = window.scrollY;
+  const distance = top - start;
+  const duration = Math.min(1700, Math.max(700, Math.abs(distance) * 0.55));
+  const t0 = performance.now();
+  let cancelled = false;
+  const cancel = () => { cancelled = true; };
+  window.addEventListener("wheel", cancel, { once: true, passive: true });
+  window.addEventListener("touchstart", cancel, { once: true, passive: true });
+  const frame = now => {
+    if (cancelled) return;
+    const p = clamp((now - t0) / duration);
+    const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    window.scrollTo(0, start + distance * eased);
+    if (p < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+};
+document.querySelectorAll("[data-goto-scene]").forEach(btn => {
+  btn.addEventListener("click", () => goToScene(Number(btn.dataset.gotoScene)));
+});
+
+/* Letras mexendo: título vira letras que ondulam ao entrar em cena
+   e ao passar o mouse ou focar. Leitor de tela lê o título inteiro. */
+const splitLetters = el => {
+  if (!el || el.dataset.split) return;
+  el.dataset.split = "1";
+  el.setAttribute("aria-label", el.textContent.trim());
+  el.classList.add("split-text");
+  const walk = node => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(" "); return; }
+          const word = document.createElement("span");
+          word.className = "word";
+          word.setAttribute("aria-hidden", "true");
+          [...part].forEach(ch => {
+            const span = document.createElement("span");
+            span.className = "letter";
+            span.textContent = ch;
+            word.append(span);
+          });
+          frag.append(word);
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1) walk(child);
+    });
+  };
+  walk(el);
+  el.querySelectorAll(".letter").forEach((letter, i) => letter.style.setProperty("--i", i));
+};
+if (!reducedQuery.matches) {
+  document.querySelectorAll(".open-copy h1, .copy h2, .end-copy h2").forEach(splitLetters);
+  const wave = el => {
+    el.classList.remove("split-text");
+    void el.offsetWidth;
+    el.classList.add("split-text");
+  };
+  document.querySelectorAll(".split-text").forEach(el => {
+    el.addEventListener("pointerenter", () => wave(el));
+  });
+}
+
+/* Abertura viva: camadas seguem o mouse ou o toque de leve. */
+const openScene = document.querySelector(".scene-open");
+if (openScene && !reducedQuery.matches) {
+  const layers = [...openScene.querySelectorAll(".orbit-chip, .fig-cursor, .ac-halo")];
+  openScene.addEventListener("pointermove", event => {
+    const rect = openScene.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    layers.forEach((layer, i) => {
+      const depth = 8 + i * 7;
+      layer.style.translate = `${x * depth}px ${y * depth}px`;
+    });
+  });
+  openScene.addEventListener("pointerleave", () => {
+    layers.forEach(layer => { layer.style.translate = ""; });
+  });
+}
