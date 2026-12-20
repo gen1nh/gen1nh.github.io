@@ -63,11 +63,9 @@ export function CasesPage() {
 
       <header className="topbar">
         <Link className="brand" to="/" aria-label="Geninho, início">
-          <span className="brand-dot" aria-hidden="true" />
           Geninho
         </Link>
         <nav aria-label="Principal">
-          <Link to="/#processo">Processo</Link>
           <Link to="/#projetos">Projetos</Link>
           <Link to="/cases/" aria-current="page">
             Cases
@@ -77,15 +75,20 @@ export function CasesPage() {
         </nav>
       </header>
 
+      <div className="page-mist" aria-hidden="true">
+        <div className="mist mist-blue mist-drift" />
+        <div className="mist mist-green mist-drift" />
+        <div className="mist mist-violet mist-drift" />
+      </div>
+
       <Link className="jump back" id="jumpBtn" to="/#projetos" aria-label="Voltar aos projetos">
         <span className="jump-arrow" aria-hidden="true" />
         <span id="jumpLabel">Voltar aos projetos</span>
       </Link>
 
       <main id="conteudo" tabIndex={-1}>
-        <section className="intro dot-grid" aria-labelledby="titulo-intro">
+        <section className="intro" aria-labelledby="titulo-intro">
           <MotionReveal className="wrap">
-            <span className="eyebrow mono">ESTUDOS DE CASO · PROCESSO REAL</span>
             <h1 id="titulo-intro">Dois cases, sem enfeite.</h1>
             <p className="lede">
               Um eu desenho no trabalho, para quem está em campo. O outro eu criei por conta própria, para quem pinta

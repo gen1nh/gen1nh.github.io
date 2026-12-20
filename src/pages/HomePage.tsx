@@ -1,64 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { ContactFooter } from '../components/ContactFooter';
-import { IPhoneProStage } from '../components/IPhoneProStage';
+import { FadingStars } from '../components/motion/FadingStars';
 import { StripeBentoCard } from '../components/motion/StripeBentoCard';
 import { MotionReveal } from '../components/motion/MotionReveal';
 import { initSharedChrome } from '../lib/sharedChrome';
-
-const PROCESS_STEPS = [
-  {
-    num: '01',
-    label: 'A tarefa',
-    title: 'Primeiro, eu entendo o problema.',
-    desc: 'Antes de abrir o Figma, eu mergulho na demanda real — como melhorar o planejamento mensal de quem trabalha em campo sem depender de planilhas manuais.',
-    tag: 'DISCOVERY · CONTEXTO',
-  },
-  {
-    num: '02',
-    label: 'Quem usa',
-    title: 'O ambiente muda a tela.',
-    desc: 'Penso em quem está no sol forte, com uma mão ocupada ou sem sinal de internet. O cenário real define a hierarquia, o contraste e o tamanho de cada ação.',
-    tag: 'CENÁRIOS · CAMPO',
-  },
-  {
-    num: '03',
-    label: 'O desenho',
-    title: 'Estrutura antes da cor.',
-    desc: 'Começo no wireframe estrutural pensando no mês inteiro e nas jornadas críticas. Sem enfeite visual enquanto o caminho ainda não fechou.',
-    tag: 'WIREFRAME · FLUXO',
-  },
-  {
-    num: '04',
-    label: 'O protótipo',
-    title: 'Coloco para funcionar de verdade.',
-    desc: 'No Gestor, o protótipo é a tela real com componentes próprios. Uso IA (Claude, Gemini e GPT) como alternativa para testar onde o fluxo pode travar — mas quem decide sou eu.',
-    tag: 'FIGMA · PROTÓTIPO · IA COMO ALTERNATIVA',
-  },
-  {
-    num: '05',
-    label: 'A conversa',
-    title: 'Onde a pessoa trava?',
-    desc: 'Reviso com quem usa e com o time (como a Monica e o Augusto na Maratá). Cada comentário vira ajuste direto na prioridade e na clareza da tela.',
-    tag: 'REVISÃO · TESTE REAL',
-  },
-  {
-    num: '06',
-    label: 'A entrega',
-    title: 'Não apenas uma tela bonita.',
-    desc: 'Entrego uma interface usável, dinâmica e intuitiva, com design system consistente e handoff claro para o time de desenvolvimento.',
-    tag: 'DESIGN SYSTEM · HANDOFF',
-  },
-];
-
-const STACK = ['UI/UX Design', 'Figma', 'Design System', 'Prototipação Navegável', 'React', 'TypeScript', 'Sistemas Internos', 'Apps Agro'];
+import { initHomeMotion } from '../lib/homeMotion';
+import { initGestor3D } from '../lib/gestor3d';
 
 export function HomePage() {
-  const [activeStep, setActiveStep] = useState(0);
-
   useEffect(() => {
-    document.title = 'Genisson Souza Santana — UI/UX Designer';
+    document.title = 'Genisson Souza Santana, UI/UX Designer em Lagarto';
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
       desc.setAttribute(
@@ -68,7 +20,14 @@ export function HomePage() {
     }
 
     const cleanupShared = initSharedChrome('home');
-    return () => cleanupShared();
+    const cleanupMotion = initHomeMotion();
+    const cleanup3D = initGestor3D();
+
+    return () => {
+      cleanup3D();
+      cleanupMotion();
+      cleanupShared();
+    };
   }, []);
 
   return (
@@ -79,11 +38,9 @@ export function HomePage() {
 
       <header className="topbar">
         <a className="brand" href="#inicio" aria-label="Geninho, início">
-          <span className="brand-dot" aria-hidden="true" />
           Geninho
         </a>
         <nav aria-label="Principal">
-          <a href="#processo">Processo</a>
           <a href="#projetos">Projetos</a>
           <Link to="/cases/">Cases</Link>
           <a href="#sobre">Sobre</a>
@@ -91,177 +48,312 @@ export function HomePage() {
         </nav>
       </header>
 
+      <a className="jump" id="jumpBtn" href="#projetos" aria-label="Descer para os projetos">
+        <span id="jumpLabel">Projetos</span>
+        <span className="jump-arrow" aria-hidden="true" />
+      </a>
+
       <main>
-        {/* ================================================================
-            HERO — Clear, arquitetônico, imediato (sem 800vh de scroll preso)
-           ================================================================ */}
-        <section className="hero dot-grid" id="inicio" aria-label="Apresentação">
-          <div className="wrap hero-inner">
-            <motion.div
-              className="hero-kicker mono"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span className="kicker-dot" aria-hidden="true" />
-              UI/UX DESIGNER · GRUPO JOSÉ AUGUSTO VIEIRA (MARATÁ) · DESDE 2021
-            </motion.div>
+        <section className="film" id="inicio" aria-label="Meu processo de trabalho">
+          <div className="stage" id="stage">
+            <div className="mist mist-a" aria-hidden="true" />
+            <div className="mist mist-b" aria-hidden="true" />
+            <div className="mist mist-c" aria-hidden="true" />
+            <canvas id="gl3d" aria-hidden="true" />
 
-            <motion.h1
-              className="hero-title"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            >
-              Eu desenho o <span className="text-accent">fluxo</span> antes da tela.
-            </motion.h1>
-
-            <motion.p
-              className="hero-lede"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              Sou <strong>Genisson Santana (Geninho)</strong>. Desenho sistemas internos, dashboards e apps para o agro
-              pensando em quem usa em campo — e transformo ideias próprias em produto no ar.
-            </motion.p>
-
-            <motion.div
-              className="hero-actions btn-row"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <a className="btn" href="#projetos">
-                Explorar projetos
-              </a>
-              <Link className="btn btn-ghost" to="/cases/">
-                Ler os cases
-              </Link>
-            </motion.div>
-
-            <motion.dl
-              className="hero-metrics"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div>
-                <dt className="mono">EXPERIÊNCIA</dt>
-                <dd>Desenhando desde 2021</dd>
+            <article className="scene scene-open is-active" data-scene="">
+              <div className="ac-aurora" aria-hidden="true" />
+              <div className="ac-halo" aria-hidden="true" />
+              <div className="open-copy">
+                <h1>Geninho</h1>
+                <p className="role">UI/UX Designer</p>
+                <p className="lede">Eu desenho o fluxo antes da tela.</p>
+                <p className="open-context">
+                  Designer gráfico e UI/UX no <strong>Grupo José Augusto Vieira, a Maratá</strong>, desde outubro de
+                  2024. Trabalho com <strong>sistemas internos</strong> e <strong>apps para o agro</strong>. Desenho
+                  desde 2021.
+                </p>
+                <a className="btn open-cta" id="openCta" href="#projetos">
+                  Ver projetos
+                </a>
               </div>
-              <div>
-                <dt className="mono">ATUAÇÃO ATUAL</dt>
-                <dd>UI/UX na Maratá (Out/2024)</dd>
+              <div className="open-orbit" aria-hidden="true">
+                <span className="orbit-chip oc1">Figma</span>
+                <span className="orbit-chip oc2">Protótipo navegável</span>
+                <span className="orbit-chip oc3">Design system</span>
+                <span className="fig-cursor">
+                  <i />
+                  Geninho
+                </span>
               </div>
-              <div>
-                <dt className="mono">FOCO</dt>
-                <dd>Sistemas internos &amp; Apps Agro</dd>
-              </div>
-              <div>
-                <dt className="mono">BASE</dt>
-                <dd>Lagarto, Sergipe · BR</dd>
-              </div>
-            </motion.dl>
-          </div>
-        </section>
+              <button
+                className="scroll-cue"
+                type="button"
+                data-goto-scene="1"
+                aria-label="Rolar para ver o processo"
+              >
+                <span className="cue-text">Role pra ver o processo</span>
+                <span className="cue-arrow" aria-hidden="true" />
+              </button>
+            </article>
 
-        {/* ================================================================
-            PROCESSO — Compacto e interativo (estilo Arcord Studio) + iPhone Pro 3D único
-           ================================================================ */}
-        <section className="process-section" id="processo" tabIndex={-1} aria-labelledby="titulo-processo">
-          <div className="wrap">
-            <MotionReveal className="section-head">
-              <span className="eyebrow mono">01 / COMO EU TRABALHO</span>
-              <h2 className="section-title" id="titulo-processo">
-                Do problema real à tela pronta.
-              </h2>
-              <p className="section-lede">
-                Clique ou passe o mouse nas etapas para ver o mesmo <strong>iPhone Pro 3D</strong> acompanhar a evolução
-                do módulo Gestor — do wireframe ao protótipo real.
-              </p>
-            </MotionReveal>
-
-            <div className="arcord-grid">
-              <div className="arcord-steps" role="tablist" aria-label="Etapas do processo de design">
-                {PROCESS_STEPS.map((step, index) => {
-                  const isActive = index === activeStep;
-                  return (
-                    <button
-                      key={step.num}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      className={`arcord-step ${isActive ? 'is-active' : ''}`}
-                      onClick={() => setActiveStep(index)}
-                      onMouseEnter={() => setActiveStep(index)}
-                    >
-                      {isActive && (
-                        <motion.span
-                          className="arcord-active-bar"
-                          layoutId="arcordActiveBar"
-                          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                        />
-                      )}
-                      <div className="arcord-step-top">
-                        <span className="arcord-num mono">{step.num}</span>
-                        <span className="arcord-label">{step.label}</span>
-                        <span className="arcord-tag mono">{step.tag}</span>
-                      </div>
-                      <AnimatePresence initial={false}>
-                        {isActive && (
-                          <motion.div
-                            className="arcord-step-body"
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                          >
-                            <h3>{step.title}</h3>
-                            <p>{step.desc}</p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </button>
-                  );
-                })}
+            <article className="scene" data-scene="">
+              <div className="copy">
+                <h2>Uma tarefa chega.</h2>
+                <p>
+                  Primeiro, eu entendo <strong>o problema</strong>.
+                </p>
               </div>
-
-              <div className="arcord-stage dot-grid">
-                <div className="arcord-stage-meta mono">
-                  <span>GESTOR · MÓDULO DE PLANEJAMENTO</span>
-                  <span>
-                    {PROCESS_STEPS[activeStep].num} / 06
-                  </span>
+              <div className="visual" aria-hidden="true">
+                <div className="task-phone">
+                  <img
+                    src="/images/gestor-sugestoes.webp"
+                    width={375}
+                    height={1031}
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
+                  <div className="phone-notch" />
                 </div>
-                <IPhoneProStage activeStep={activeStep} />
+                <div className="task-card glass">
+                  <p>Melhorar o fluxo de quem está em campo.</p>
+                </div>
               </div>
+            </article>
+
+            <article className="scene" data-scene="">
+              <div className="copy">
+                <h2>Penso como quem vai usar.</h2>
+                <p>
+                  O <strong>ambiente</strong> muda a tela.
+                </p>
+              </div>
+              <div className="visual" aria-hidden="true">
+                <div className="person-card glass">
+                  <div className="avatar">
+                    <span />
+                  </div>
+                  <div className="person-lines">
+                    <i />
+                    <i />
+                  </div>
+                </div>
+                <p className="note n1">E se estiver no campo?</p>
+                <p className="note n2">E se a internet cair?</p>
+                <p className="note n3">O que ele faz hoje?</p>
+              </div>
+            </article>
+
+            <article className="scene" data-scene="">
+              <div className="copy">
+                <h2>Depois, desenho.</h2>
+                <p>
+                  <strong>Estrutura</strong> antes da cor.
+                </p>
+              </div>
+              <div className="visual lateral-visual" aria-hidden="true">
+                <div className="wire-phone">
+                  <span className="handle h1" />
+                  <span className="handle h2" />
+                  <span className="handle h3" />
+                  <span className="handle h4" />
+                  <span className="wire-notch" />
+                  <div className="wire-head draw">
+                    <i className="wire-back" />
+                    <i className="wire-head-title" />
+                    <i className="wire-chip" />
+                  </div>
+                  <div className="wire-months draw">
+                    <i />
+                    <i className="is-on" />
+                    <i />
+                    <i />
+                  </div>
+                  <div className="wire-summary draw">
+                    <i className="wire-sum-title" />
+                    <i className="wire-sum-bar">
+                      <b />
+                    </i>
+                    <i className="wire-sum-line" />
+                  </div>
+                  <div className="wire-search draw" />
+                  <div className="wire-rows">
+                    <i className="draw" />
+                    <i className="draw" />
+                    <i className="draw" />
+                  </div>
+                  <span className="wire-fab draw" />
+                  <div className="wire-bottom draw">
+                    <i className="is-on" />
+                    <i />
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article className="scene scene-proto" data-scene="">
+              <div className="copy">
+                <h2>Coloco para funcionar.</h2>
+                <p>
+                  No <strong>Gestor</strong>, o protótipo é a tela de verdade. É <strong>mexendo</strong> que eu
+                  enxergo. A IA, quando entra, entra como <strong>alternativa</strong>. Quem decide{' '}
+                  <strong>sou eu</strong>.
+                </p>
+                <div className="ai-alt">
+                  <p>
+                    Outro caminho que eu uso: peço pra IA imaginar o fluxo e apontar onde pode travar. Comparo com o
+                    que desenhei e decido.
+                  </p>
+                  <p className="ai-names">Claude, Gemini e GPT</p>
+                </div>
+              </div>
+              <div className="visual lateral-visual" aria-hidden="true">
+                <div className="proto-phones">
+                  <div className="proto-phone main-phone">
+                    <img
+                      src="/images/gestor-planejamentos.webp"
+                      width={375}
+                      height={1797}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
+                  </div>
+                  <div className="proto-phone side-phone">
+                    <img
+                      src="/images/gestor-sugestoes.webp"
+                      width={375}
+                      height={1031}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article className="scene" data-scene="">
+              <div className="copy">
+                <h2>Converso e ajusto.</h2>
+                <p>
+                  Onde a pessoa <strong>trava</strong>?
+                </p>
+              </div>
+              <div className="visual" aria-hidden="true">
+                <div className="talk-stage">
+                  <div className="talk-screen">
+                    <img
+                      src="/images/gestor-finalizado.webp"
+                      width={375}
+                      height={1355}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
+                  </div>
+                  <div className="fig-comment fc1">
+                    <span className="fig-avatar" aria-hidden="true">
+                      M
+                    </span>
+                    <p>
+                      Aqui ficou claro.<span className="fig-live-dot" aria-hidden="true" />
+                    </p>
+                  </div>
+                  <div className="fig-comment fc2">
+                    <span className="fig-avatar alt" aria-hidden="true">
+                      G
+                    </span>
+                    <p>
+                      Consigo fazer sozinho.<span className="fig-live-dot" aria-hidden="true" />
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article className="scene scene-end" data-scene="">
+              <FadingStars density={46} />
+              <div className="end-copy">
+                <h2>Não apenas uma tela bonita.</h2>
+                <p>
+                  Uma tela <strong>usável, dinâmica e intuitiva</strong>.
+                </p>
+              </div>
+            </article>
+
+            <nav className="timeline" aria-label="Etapas do processo">
+              <span className="tl-mobile-status" aria-hidden="true">
+                <span className="tl-mobile-name" id="tlMobileName">A tarefa</span>
+              </span>
+              <div className="tl-rail">
+                <span className="tl-track" aria-hidden="true">
+                  <span className="tl-fill" id="tlFill" />
+                </span>
+                <button type="button" className="tl-step" data-goto-scene="1" aria-label="Ir para a etapa 1, A tarefa">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label">A tarefa</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="2" aria-label="Ir para a etapa 2, Quem usa">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label">Quem usa</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="3" aria-label="Ir para a etapa 3, O desenho">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label">O desenho</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="4" aria-label="Ir para a etapa 4, O protótipo">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label">O protótipo</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="5" aria-label="Ir para a etapa 5, A conversa">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label">A conversa</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="6" aria-label="Ir para a etapa 6, A entrega">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label">A entrega</span>
+                </button>
+              </div>
+            </nav>
+
+            <div className="sr-only">
+              <h2>Detalhes do meu processo</h2>
+              <ol>
+                <li>
+                  Uma tarefa chega, por exemplo melhorar o fluxo de quem está em campo. Primeiro eu entendo o problema.
+                </li>
+                <li>
+                  Penso como quem vai usar e imagino os cenários: e se estiver no campo, e se a internet cair, o que
+                  ele faz hoje.
+                </li>
+                <li>Depois eu desenho o wireframe. Estrutura antes da cor.</li>
+                <li>
+                  Coloco para funcionar num protótipo navegável, do Gestor, o mesmo projeto da tarefa. É mexendo que eu
+                  enxergo. Outro caminho que eu uso é pedir pra IA imaginar o fluxo e apontar onde pode travar, com
+                  Claude, Gemini ou GPT. Comparo com o que desenhei e decido. A IA é uma alternativa dentro do processo,
+                  não quem desenha por mim.
+                </li>
+                <li>Converso com quem usa e com a equipe, ajusto onde a pessoa trava.</li>
+                <li>Entrego não apenas uma tela bonita, mas uma tela usável, dinâmica e intuitiva.</li>
+              </ol>
             </div>
           </div>
         </section>
 
-        {/* ================================================================
-            PROJETOS — Bloco escuro modular (estilo Sybiosme) com mockups Titânio padronizados
-           ================================================================ */}
-        <section className="projects-dark on-night" id="projetos" tabIndex={-1} aria-labelledby="titulo-projetos">
+        <section className="projects" id="projetos" tabIndex={-1} aria-labelledby="titulo-projetos">
           <div className="wrap">
-            <MotionReveal className="section-head">
-              <span className="eyebrow mono">02 / TRABALHOS SELECIONADOS</span>
-              <h2 className="section-title" id="titulo-projetos">
-                Projetos no trabalho.
-              </h2>
-              <p className="section-lede">
-                Começo pelo Gestor, o case com telas reais do meu Figma. Depois vêm os outros produtos que desenhei na
-                Maratá.
-              </p>
-            </MotionReveal>
+            <h2 className="section-title" id="titulo-projetos" data-reveal="">
+              Projetos no trabalho.
+            </h2>
+            <p className="section-lede" data-reveal="">
+              Começo pelo Gestor, o case que mostra meu trabalho com tela real. Depois vêm os outros produtos que
+              desenhei na Maratá.
+            </p>
 
-            <div className="syb-grid syb-work-grid">
-              <StripeBentoCard index={0} className="syb-card syb-featured">
-                <div className="syb-meta mono">
-                  <span>01 · APP DE CAMPO</span>
-                  <span className="syb-pill is-accent">CASE COMPLETO</span>
-                </div>
+            <div className="project-grid work-grid">
+              <StripeBentoCard index={0}>
                 <div className="project-art art-gestor" aria-hidden="true">
                   <div className="cover-phone cover-main">
                     <img
@@ -284,24 +376,18 @@ export function HomePage() {
                     />
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>
-                    <Link className="card-link" to="/cases/#gestor">
-                      Gestor
-                    </Link>
-                  </h3>
-                  <p>
-                    App de campo para acompanhar serviços e planejar o mês sem depender da planilha manual. O case
-                    mostra as <strong>telas reais</strong> do meu Figma.
-                  </p>
-                </div>
+                <h3>
+                  <Link className="card-link" to="/cases/#gestor">
+                    Gestor
+                  </Link>
+                </h3>
+                <p>
+                  App de campo para acompanhar os serviços e planejar o mês sem depender da planilha feita na mão. O
+                  case mostra as <strong>telas reais</strong> do meu Figma.
+                </p>
               </StripeBentoCard>
 
-              <StripeBentoCard index={1} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>02 · WEB INSTITUCIONAL</span>
-                  <span className="syb-pill">NO AR</span>
-                </div>
+              <StripeBentoCard index={1}>
                 <div className="project-art art-fundacao" aria-hidden="true">
                   <div className="cover-browser">
                     <div className="browser-bar">
@@ -326,29 +412,22 @@ export function HomePage() {
                     </div>
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>
-                    <a
-                      className="card-link card-link-external"
-                      href="https://www.fundacaojav.com.br/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Fundação JAV<span className="sr-only"> (abre em outra aba)</span>
-                    </a>
-                  </h3>
-                  <p>
-                    Site institucional da Fundação José Augusto Vieira, com <strong>design meu</strong>. Publicado no
-                    ar.
-                  </p>
-                </div>
+                <h3>
+                  <a
+                    className="card-link card-link-external"
+                    href="https://www.fundacaojav.com.br/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Fundação JAV<span className="sr-only"> (abre em outra aba)</span>
+                  </a>
+                </h3>
+                <p>
+                  O site institucional da Fundação José Augusto Vieira, com <strong>design meu</strong>. Está no ar.
+                </p>
               </StripeBentoCard>
 
-              <StripeBentoCard index={2} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>03 · APP AGRO</span>
-                  <span className="syb-pill">GOOGLE PLAY</span>
-                </div>
+              <StripeBentoCard index={2}>
                 <div className="project-art art-agro" aria-hidden="true">
                   <div className="cover-phone">
                     <img
@@ -361,29 +440,23 @@ export function HomePage() {
                     />
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>
-                    <a
-                      className="card-link card-link-external"
-                      href="https://play.google.com/store/apps/details?id=com.marataapps.eagro"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      e-agro<span className="sr-only"> (abre em outra aba)</span>
-                    </a>
-                  </h3>
-                  <p>
-                    Sistema para a rotina de quem trabalha no agro. Desenhei o <strong>fluxo e as telas</strong> do app
-                    publicado na Google Play.
-                  </p>
-                </div>
+                <h3>
+                  <a
+                    className="card-link card-link-external"
+                    href="https://play.google.com/store/apps/details?id=com.marataapps.eagro"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    e-agro<span className="sr-only"> (abre em outra aba)</span>
+                  </a>
+                </h3>
+                <p>
+                  Sistema para a rotina de quem trabalha no agro. Eu desenhei o <strong>fluxo e as telas</strong> do
+                  app, que está publicado na Google Play.
+                </p>
               </StripeBentoCard>
 
-              <StripeBentoCard index={3} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>04 · RECRUTAMENTO</span>
-                  <span className="syb-pill">USO INTERNO</span>
-                </div>
+              <StripeBentoCard index={3}>
                 <div className="project-art art-talentos" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-talentos">
                     <span className="ui-kicker">Uso interno</span>
@@ -407,41 +480,23 @@ export function HomePage() {
                     </div>
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>Talentos Maratá</h3>
-                  <p>
-                    Banco de talentos usado no recrutamento da empresa. Por ser <strong>uso interno</strong>, não possui
-                    link público.
-                  </p>
-                </div>
+                <h3>Talentos Maratá</h3>
+                <p>
+                  Banco de talentos usado no recrutamento da empresa. É <strong>uso interno</strong>, então não tem
+                  página pública para abrir.
+                </p>
               </StripeBentoCard>
 
-              <StripeBentoCard index={4} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>05 · PORTAL CORPORATIVO</span>
-                  <span className="syb-pill">USO INTERNO</span>
-                </div>
+              <StripeBentoCard index={4}>
                 <div className="project-art art-intranet" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-intranet">
                     <span className="ui-kicker">Uso interno</span>
                     <strong className="ui-title">Intranet JAV</strong>
                     <div className="ui-tiles">
-                      <span>
-                        <b>Avisos</b>
-                        <small>3 novos</small>
-                      </span>
-                      <span>
-                        <b>Ramais</b>
-                        <small>Unidades</small>
-                      </span>
-                      <span>
-                        <b>RH</b>
-                        <small>Solicitações</small>
-                      </span>
-                      <span>
-                        <b>Agenda</b>
-                        <small>Semana</small>
-                      </span>
+                      <span><b>Avisos</b><small>3 novos</small></span>
+                      <span><b>Ramais</b><small>Unidades</small></span>
+                      <span><b>RH</b><small>Solicitações</small></span>
+                      <span><b>Agenda</b><small>Semana</small></span>
                     </div>
                     <div className="ui-banner">
                       <b>Comunicado interno</b>
@@ -449,31 +504,22 @@ export function HomePage() {
                     </div>
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>Intranet JAV</h3>
-                  <p>
-                    Portal interno que a equipe usa no dia a dia. Também é <strong>uso interno</strong>, sem página
-                    pública.
-                  </p>
-                </div>
+                <h3>Intranet JAV</h3>
+                <p>
+                  Portal interno que a equipe usa no dia a dia. Também é <strong>uso interno</strong>, sem link público.
+                </p>
               </StripeBentoCard>
             </div>
 
-            {/* Projetos próprios */}
-            <MotionReveal className="section-head own-head">
-              <span className="eyebrow mono">03 / LABORATÓRIO PRÓPRIO</span>
-              <h2 className="section-title">Projetos próprios.</h2>
-              <p className="section-lede">
-                O que eu desenho e construo em código quando sinto falta de uma ferramenta boa.
-              </p>
-            </MotionReveal>
+            <h2 className="section-title own-title" data-reveal="">
+              Projetos próprios.
+            </h2>
+            <p className="section-lede" data-reveal="">
+              O que eu crio porque tenho necessidade.
+            </p>
 
-            <div className="syb-grid">
-              <StripeBentoCard index={0} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>01 · WEB APP · REACT</span>
-                  <span className="syb-pill is-accent">CASE COMPLETO</span>
-                </div>
+            <div className="project-grid">
+              <StripeBentoCard index={0}>
                 <div className="project-art art-pincel" aria-hidden="true">
                   <div className="cover-browser">
                     <div className="browser-bar">
@@ -492,24 +538,18 @@ export function HomePage() {
                     />
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>
-                    <Link className="card-link" to="/cases/#pincel-guia">
-                      Pincel Guia
-                    </Link>
-                  </h3>
-                  <p>
-                    Estúdio gratuito para pintura de miniaturas com cursos, mistura de tintas e estudo de cor. Está no
-                    ar com <strong>código aberto</strong>.
-                  </p>
-                </div>
+                <h3>
+                  <Link className="card-link" to="/cases/#pincel-guia">
+                    Pincel Guia
+                  </Link>
+                </h3>
+                <p>
+                  Estúdio gratuito para pintura de miniaturas, com cursos, mistura de tintas e estudo de cor. Está no ar
+                  e o case mostra a <strong>tela real</strong>.
+                </p>
               </StripeBentoCard>
 
-              <StripeBentoCard index={1} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>02 · APP DE ESTUDOS</span>
-                  <span className="syb-pill">EM CONSTRUÇÃO</span>
-                </div>
+              <StripeBentoCard index={1}>
                 <div className="project-art art-kotonoha" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-kotonoha">
                     <span className="ui-kicker">Revisão SRS</span>
@@ -524,28 +564,23 @@ export function HomePage() {
                     <small className="ui-meta">14 de 20 revisões hoje</small>
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>
-                    <a
-                      className="card-link card-link-external"
-                      href="https://github.com/gen1nh/kotonoha"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Kotonoha<span className="sr-only"> (abre em outra aba)</span>
-                    </a>
-                  </h3>
-                  <p>
-                    App pessoal para aprender japonês com microlições e revisão espaçada. Código aberto no GitHub.
-                  </p>
-                </div>
+                <h3>
+                  <a
+                    className="card-link card-link-external"
+                    href="https://github.com/gen1nh/kotonoha"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Kotonoha<span className="sr-only"> (abre em outra aba)</span>
+                  </a>
+                </h3>
+                <p>
+                  App pessoal para aprender japonês, com microlições e revisão espaçada. Está{' '}
+                  <strong>em construção</strong> e o código está aberto no GitHub.
+                </p>
               </StripeBentoCard>
 
-              <StripeBentoCard index={2} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>03 · ROTINA &amp; SAÚDE</span>
-                  <span className="syb-pill">USO PESSOAL</span>
-                </div>
+              <StripeBentoCard index={2}>
                 <div className="project-art art-weight" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-weight">
                     <span className="ui-kicker">Meta de peso</span>
@@ -561,20 +596,14 @@ export function HomePage() {
                     </div>
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>WeightGoal</h3>
-                  <p>
-                    App criado para acompanhar minha meta de peso e organizar refeições diárias. Uso pessoal em
-                    evolução.
-                  </p>
-                </div>
+                <h3>WeightGoal</h3>
+                <p>
+                  App que fiz para acompanhar minha meta de peso e organizar as refeições. É de{' '}
+                  <strong>uso pessoal</strong> e continua em evolução.
+                </p>
               </StripeBentoCard>
 
-              <StripeBentoCard index={3} className="syb-card">
-                <div className="syb-meta mono">
-                  <span>04 · HARDWARE &amp; 3D</span>
-                  <span className="syb-pill">USO PESSOAL</span>
-                </div>
+              <StripeBentoCard index={3}>
                 <div className="project-art art-nodecam" aria-hidden="true">
                   <div className="cover-phone">
                     <img
@@ -587,43 +616,34 @@ export function HomePage() {
                     />
                   </div>
                 </div>
-                <div className="syb-body">
-                  <h3>NodeCam</h3>
-                  <p>
-                    Monitoramento e timelapse para minha impressora 3D de resina,{' '}
-                    <strong>sem deixar o PC ligado</strong>.
-                  </p>
-                </div>
+                <h3>NodeCam</h3>
+                <p>
+                  Monitoramento e timelapse para minha impressora 3D de resina, <strong>sem deixar o PC ligado</strong>.
+                  Projeto pessoal, feito para o meu uso.
+                </p>
               </StripeBentoCard>
             </div>
           </div>
         </section>
 
-        {/* ================================================================
-            SOBRE — Conciso, claro, sem repetir a abertura
-           ================================================================ */}
-        <section className="about dot-grid" id="sobre" tabIndex={-1} aria-labelledby="titulo-sobre">
+        <section className="about" id="sobre" tabIndex={-1} aria-labelledby="titulo-sobre">
           <MotionReveal className="wrap about-grid">
-            <div>
-              <span className="eyebrow mono">04 / SOBRE MIM</span>
-              <h2 className="section-title" id="titulo-sobre">
-                Eu gosto de criar enquanto vou mexendo.
-              </h2>
-            </div>
+            <h2 className="section-title" id="titulo-sobre">
+              Eu gosto de criar enquanto vou mexendo.
+            </h2>
             <div className="about-copy">
               <p>
-                No dia a dia de produto, desenho no Figma com componentes próprios e protótipos navegáveis para validar
-                fluxos complexos antes da linha de código.
+                Sou designer gráfico e UI/UX no Grupo José Augusto Vieira, a Maratá, desde outubro de 2024. Desenho
+                desde 2021.
               </p>
               <p>
-                Quando o projeto é próprio, gosto de atravessar a ponte inteira: desenho a interface, escrevo o código
-                em JavaScript/React, publico e continuo refinando com uso real.
+                Trabalho com sistemas internos, dashboards e apps para o agro, pensando em quem usa em campo e em quem
+                confere tudo no escritório. Quando tenho uma necessidade, eu crio a tela, o código, o site ou o app.
               </p>
-              <ul className="stack-list mono" aria-label="Competências e ferramentas">
-                {STACK.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              <p className="skills">
+                No trabalho, desenho no Figma com componentes próprios e protótipo navegável, como no Gestor. Nos
+                projetos próprios, uso JavaScript e React para colocar a tela de pé.
+              </p>
             </div>
           </MotionReveal>
         </section>
