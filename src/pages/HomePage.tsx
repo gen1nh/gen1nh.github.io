@@ -276,33 +276,40 @@ export function HomePage() {
             </article>
 
             <nav className="timeline" aria-label="Etapas do processo">
-              <span className="tl-track" aria-hidden="true">
-                <span className="tl-fill" id="tlFill" />
+              <span className="tl-mobile-status" aria-hidden="true">
+                <span className="tl-mobile-num" id="tlMobileNum">01</span>
+                <span className="tl-mobile-sep">/06</span>
+                <span className="tl-mobile-name" id="tlMobileName">A tarefa</span>
               </span>
-              <button type="button" className="tl-step" data-goto-scene="1" aria-label="Ir para a etapa 1, A tarefa">
-                <span className="tl-dot">01</span>
-                <span className="tl-label">A tarefa</span>
-              </button>
-              <button type="button" className="tl-step" data-goto-scene="2" aria-label="Ir para a etapa 2, Quem usa">
-                <span className="tl-dot">02</span>
-                <span className="tl-label">Quem usa</span>
-              </button>
-              <button type="button" className="tl-step" data-goto-scene="3" aria-label="Ir para a etapa 3, O desenho">
-                <span className="tl-dot">03</span>
-                <span className="tl-label">O desenho</span>
-              </button>
-              <button type="button" className="tl-step" data-goto-scene="4" aria-label="Ir para a etapa 4, O protótipo">
-                <span className="tl-dot">04</span>
-                <span className="tl-label">O protótipo</span>
-              </button>
-              <button type="button" className="tl-step" data-goto-scene="5" aria-label="Ir para a etapa 5, A conversa">
-                <span className="tl-dot">05</span>
-                <span className="tl-label">A conversa</span>
-              </button>
-              <button type="button" className="tl-step" data-goto-scene="6" aria-label="Ir para a etapa 6, A entrega">
-                <span className="tl-dot">06</span>
-                <span className="tl-label">A entrega</span>
-              </button>
+              <div className="tl-rail">
+                <span className="tl-track" aria-hidden="true">
+                  <span className="tl-fill" id="tlFill" />
+                </span>
+                <button type="button" className="tl-step" data-goto-scene="1" aria-label="Ir para a etapa 1, A tarefa">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label"><span className="tl-num">01</span> A tarefa</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="2" aria-label="Ir para a etapa 2, Quem usa">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label"><span className="tl-num">02</span> Quem usa</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="3" aria-label="Ir para a etapa 3, O desenho">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label"><span className="tl-num">03</span> O desenho</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="4" aria-label="Ir para a etapa 4, O protótipo">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label"><span className="tl-num">04</span> O protótipo</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="5" aria-label="Ir para a etapa 5, A conversa">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label"><span className="tl-num">05</span> A conversa</span>
+                </button>
+                <button type="button" className="tl-step" data-goto-scene="6" aria-label="Ir para a etapa 6, A entrega">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <span className="tl-label"><span className="tl-num">06</span> A entrega</span>
+                </button>
+              </div>
             </nav>
 
             <div className="sr-only">
@@ -445,11 +452,26 @@ export function HomePage() {
 
               <article className="project-card" data-reveal="">
                 <div className="project-art art-talentos" aria-hidden="true">
-                  <div className="cover-phone cover-empty">
-                    <span className="cover-kicker">Uso interno</span>
-                    <strong>Talentos Maratá</strong>
-                    <span>Recrutamento da empresa</span>
-                    <span className="cover-ask">Capa aguardando um print seu</span>
+                  <div className="cover-phone cover-ui cover-ui-talentos">
+                    <span className="ui-kicker">Uso interno</span>
+                    <strong className="ui-title">Talentos Maratá</strong>
+                    <div className="ui-list">
+                      <div className="ui-row">
+                        <span className="ui-badge is-green">Triagem</span>
+                        <b>Analista de Dados</b>
+                        <small>14 perfis ativos</small>
+                      </div>
+                      <div className="ui-row">
+                        <span className="ui-badge">Entrevista</span>
+                        <b>Eng. de Produção</b>
+                        <small>6 finalistas</small>
+                      </div>
+                      <div className="ui-row">
+                        <span className="ui-badge">Banco</span>
+                        <b>Operação Agro</b>
+                        <small>Atualizado hoje</small>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <h3>Talentos Maratá</h3>
@@ -461,11 +483,19 @@ export function HomePage() {
 
               <article className="project-card" data-reveal="">
                 <div className="project-art art-intranet" aria-hidden="true">
-                  <div className="cover-phone cover-empty">
-                    <span className="cover-kicker">Uso interno</span>
-                    <strong>Intranet JAV</strong>
-                    <span>Portal da equipe no dia a dia</span>
-                    <span className="cover-ask">Capa aguardando um print seu</span>
+                  <div className="cover-phone cover-ui cover-ui-intranet">
+                    <span className="ui-kicker">Uso interno</span>
+                    <strong className="ui-title">Intranet JAV</strong>
+                    <div className="ui-tiles">
+                      <span><b>Avisos</b><small>3 novos</small></span>
+                      <span><b>Ramais</b><small>Unidades</small></span>
+                      <span><b>RH</b><small>Solicitações</small></span>
+                      <span><b>Agenda</b><small>Semana</small></span>
+                    </div>
+                    <div className="ui-banner">
+                      <b>Comunicado interno</b>
+                      <small>Portal diário da equipe</small>
+                    </div>
                   </div>
                 </div>
                 <h3>Intranet JAV</h3>
@@ -515,13 +545,17 @@ export function HomePage() {
 
               <article className="project-card" data-reveal="">
                 <div className="project-art art-kotonoha" aria-hidden="true">
-                  <div className="cover-phone cover-empty">
+                  <div className="cover-phone cover-ui cover-ui-kotonoha">
+                    <span className="ui-kicker">Revisão SRS</span>
                     <span className="cover-kanji" lang="ja">
                       言
                     </span>
-                    <strong>Kotonoha</strong>
-                    <span>Aprender japonês</span>
-                    <span className="cover-ask">Capa aguardando um print seu</span>
+                    <strong className="ui-title">Kotonoha</strong>
+                    <span className="ui-sub">ことば · palavra</span>
+                    <div className="ui-progress">
+                      <span style={{ width: '70%' }} />
+                    </div>
+                    <small className="ui-meta">14 de 20 revisões hoje</small>
                   </div>
                 </div>
                 <h3>
@@ -542,11 +576,18 @@ export function HomePage() {
 
               <article className="project-card" data-reveal="">
                 <div className="project-art art-weight" aria-hidden="true">
-                  <div className="cover-phone cover-empty">
-                    <span className="cover-kicker">Uso pessoal</span>
-                    <strong>63 para 70 kg</strong>
-                    <span>Meta, refeições e peso</span>
-                    <span className="cover-ask">Capa aguardando um print seu</span>
+                  <div className="cover-phone cover-ui cover-ui-weight">
+                    <span className="ui-kicker">Meta de peso</span>
+                    <strong className="ui-metric">66,4 kg</strong>
+                    <span className="ui-sub">63 → 70 kg</span>
+                    <div className="ui-progress is-blue">
+                      <span style={{ width: '52%' }} />
+                    </div>
+                    <div className="ui-meals">
+                      <span className="is-done">Café da manhã</span>
+                      <span className="is-done">Almoço</span>
+                      <span>Jantar</span>
+                    </div>
                   </div>
                 </div>
                 <h3>WeightGoal</h3>

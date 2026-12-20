@@ -14,6 +14,9 @@ export function initHomeMotion(): () => void {
   const brand = document.querySelector<HTMLElement>('.brand');
   const tlSteps = [...document.querySelectorAll<HTMLButtonElement>('.tl-step')];
   const tlFill = document.querySelector<HTMLElement>('#tlFill');
+  const tlMobileNum = document.querySelector<HTMLElement>('#tlMobileNum');
+  const tlMobileName = document.querySelector<HTMLElement>('#tlMobileName');
+  const stepNames = ['A tarefa', 'Quem usa', 'O desenho', 'O protótipo', 'A conversa', 'A entrega'];
 
   const PLATEAU = 0.38;
   const TRANSITION = 0.24;
@@ -193,6 +196,10 @@ export function initHomeMotion(): () => void {
         tlFill.style.height = pct;
         tlFill.style.width = '100%';
       }
+    }
+    if (tlMobileNum && tlMobileName && step >= 1 && step <= 6) {
+      tlMobileNum.textContent = String(step).padStart(2, '0');
+      tlMobileName.textContent = stepNames[step - 1] || '';
     }
 
     document.dispatchEvent(new CustomEvent('nevoa:film'));
