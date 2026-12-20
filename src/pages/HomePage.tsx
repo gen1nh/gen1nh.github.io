@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ContactFooter } from '../components/ContactFooter';
+import { FlowBeams } from '../components/motion/FlowBeams';
+import { FadingStars } from '../components/motion/FadingStars';
+import { StripeBentoCard } from '../components/motion/StripeBentoCard';
+import { MotionReveal } from '../components/motion/MotionReveal';
 import { initSharedChrome } from '../lib/sharedChrome';
 import { initHomeMotion } from '../lib/homeMotion';
 import { initGestor3D } from '../lib/gestor3d';
@@ -60,6 +64,7 @@ export function HomePage() {
 
             <article className="scene scene-open is-active" data-scene="">
               <div className="ac-aurora" aria-hidden="true" />
+              <FlowBeams />
               <div className="ac-halo" aria-hidden="true" />
               <div className="open-copy">
                 <h1>Geninho</h1>
@@ -254,19 +259,24 @@ export function HomePage() {
                     <span className="fig-avatar" aria-hidden="true">
                       M
                     </span>
-                    <p>Aqui ficou claro.</p>
+                    <p>
+                      Aqui ficou claro.<span className="fig-live-dot" aria-hidden="true" />
+                    </p>
                   </div>
                   <div className="fig-comment fc2">
                     <span className="fig-avatar alt" aria-hidden="true">
                       G
                     </span>
-                    <p>Consigo fazer sozinho.</p>
+                    <p>
+                      Consigo fazer sozinho.<span className="fig-live-dot" aria-hidden="true" />
+                    </p>
                   </div>
                 </div>
               </div>
             </article>
 
             <article className="scene scene-end" data-scene="">
+              <FadingStars density={46} />
               <div className="end-copy">
                 <h2>Não apenas uma tela bonita.</h2>
                 <p>
@@ -347,7 +357,7 @@ export function HomePage() {
             </p>
 
             <div className="project-grid work-grid">
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={0}>
                 <div className="project-art art-gestor" aria-hidden="true">
                   <div className="cover-phone cover-main">
                     <img
@@ -379,9 +389,9 @@ export function HomePage() {
                   App de campo para acompanhar os serviços e planejar o mês sem depender da planilha feita na mão. O
                   case mostra as <strong>telas reais</strong> do meu Figma.
                 </p>
-              </article>
+              </StripeBentoCard>
 
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={1}>
                 <div className="project-art art-fundacao" aria-hidden="true">
                   <div className="cover-browser">
                     <div className="browser-bar">
@@ -419,9 +429,9 @@ export function HomePage() {
                 <p>
                   O site institucional da Fundação José Augusto Vieira, com <strong>design meu</strong>. Está no ar.
                 </p>
-              </article>
+              </StripeBentoCard>
 
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={2}>
                 <div className="project-art art-agro" aria-hidden="true">
                   <div className="cover-phone">
                     <img
@@ -448,9 +458,9 @@ export function HomePage() {
                   Sistema para a rotina de quem trabalha no agro. Eu desenhei o <strong>fluxo e as telas</strong> do
                   app, que está publicado na Google Play.
                 </p>
-              </article>
+              </StripeBentoCard>
 
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={3}>
                 <div className="project-art art-talentos" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-talentos">
                     <span className="ui-kicker">Uso interno</span>
@@ -479,9 +489,9 @@ export function HomePage() {
                   Banco de talentos usado no recrutamento da empresa. É <strong>uso interno</strong>, então não tem
                   página pública para abrir.
                 </p>
-              </article>
+              </StripeBentoCard>
 
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={4}>
                 <div className="project-art art-intranet" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-intranet">
                     <span className="ui-kicker">Uso interno</span>
@@ -502,7 +512,7 @@ export function HomePage() {
                 <p>
                   Portal interno que a equipe usa no dia a dia. Também é <strong>uso interno</strong>, sem link público.
                 </p>
-              </article>
+              </StripeBentoCard>
             </div>
 
             <h2 className="section-title own-title" data-reveal="">
@@ -513,7 +523,7 @@ export function HomePage() {
             </p>
 
             <div className="project-grid">
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={0}>
                 <div className="project-art art-pincel" aria-hidden="true">
                   <div className="cover-browser">
                     <div className="browser-bar">
@@ -541,9 +551,9 @@ export function HomePage() {
                   Estúdio gratuito para pintura de miniaturas, com cursos, mistura de tintas e estudo de cor. Está no ar
                   e o case mostra a <strong>tela real</strong>.
                 </p>
-              </article>
+              </StripeBentoCard>
 
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={1}>
                 <div className="project-art art-kotonoha" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-kotonoha">
                     <span className="ui-kicker">Revisão SRS</span>
@@ -572,9 +582,9 @@ export function HomePage() {
                   App pessoal para aprender japonês, com microlições e revisão espaçada. Está{' '}
                   <strong>em construção</strong> e o código está aberto no GitHub.
                 </p>
-              </article>
+              </StripeBentoCard>
 
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={2}>
                 <div className="project-art art-weight" aria-hidden="true">
                   <div className="cover-phone cover-ui cover-ui-weight">
                     <span className="ui-kicker">Meta de peso</span>
@@ -595,9 +605,9 @@ export function HomePage() {
                   App que fiz para acompanhar minha meta de peso e organizar as refeições. É de{' '}
                   <strong>uso pessoal</strong> e continua em evolução.
                 </p>
-              </article>
+              </StripeBentoCard>
 
-              <article className="project-card" data-reveal="">
+              <StripeBentoCard index={3}>
                 <div className="project-art art-nodecam" aria-hidden="true">
                   <div className="cover-phone">
                     <img
@@ -615,13 +625,13 @@ export function HomePage() {
                   Monitoramento e timelapse para minha impressora 3D de resina, <strong>sem deixar o PC ligado</strong>.
                   Projeto pessoal, feito para o meu uso.
                 </p>
-              </article>
+              </StripeBentoCard>
             </div>
           </div>
         </section>
 
         <section className="about" id="sobre" tabIndex={-1} aria-labelledby="titulo-sobre">
-          <div className="wrap about-grid" data-reveal="">
+          <MotionReveal className="wrap about-grid">
             <h2 className="section-title" id="titulo-sobre">
               Eu gosto de criar enquanto vou mexendo.
             </h2>
@@ -639,7 +649,7 @@ export function HomePage() {
                 projetos próprios, uso JavaScript e React para colocar a tela de pé.
               </p>
             </div>
-          </div>
+          </MotionReveal>
         </section>
 
         <ContactFooter />

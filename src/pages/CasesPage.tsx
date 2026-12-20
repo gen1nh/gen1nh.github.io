@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ContactFooter } from '../components/ContactFooter';
 import { ShotDialog, type ActiveShot } from '../components/ShotDialog';
+import { FadingStars } from '../components/motion/FadingStars';
+import { MotionReveal } from '../components/motion/MotionReveal';
 import { initSharedChrome } from '../lib/sharedChrome';
 
 const GESTOR_SHOTS = [
@@ -86,7 +88,7 @@ export function CasesPage() {
 
       <main id="conteudo" tabIndex={-1}>
         <section className="intro" aria-labelledby="titulo-intro">
-          <div className="wrap" data-reveal="">
+          <MotionReveal className="wrap">
             <h1 id="titulo-intro">Dois cases, sem enfeite.</h1>
             <p className="lede">
               Um eu desenho no trabalho, para quem está em campo. O outro eu criei por conta própria, para quem pinta
@@ -100,7 +102,7 @@ export function CasesPage() {
                 Ler o Pincel Guia
               </a>
             </p>
-          </div>
+          </MotionReveal>
         </section>
 
         <section className="case case-gestor" id="gestor" aria-labelledby="titulo-gestor" tabIndex={-1}>
@@ -296,6 +298,7 @@ export function CasesPage() {
         </section>
 
         <section className="case case-pincel on-night" id="pincel-guia" aria-labelledby="titulo-pincel" tabIndex={-1}>
+          <FadingStars density={44} />
           <div className="wrap">
             <header className="case-head" data-reveal="">
               <h2 id="titulo-pincel">

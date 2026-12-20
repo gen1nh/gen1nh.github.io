@@ -1,0 +1,163 @@
+/* Camada de animações inspirada nos exemplos de NiazMorshed2007/reanimate:
+   - clerk-bento / vercel-hero: feixes luminosos em trilhos de fluxo (.flow-beams)
+   - stripe-bento: glow de borda por ray-cast + spotlight especular (.bento-glow)
+   - liveblocks-comments: indicador vivo nos comentários do Figma (.fig-live-dot)
+   - reactbits-fading-stars: partículas sutis em seções escuras (.fading-stars) */
+
+/* 1. FlowBeams (Clerk/Vercel meteor streaks no Hero) */
+.flow-beams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.72;
+}
+.beam-track {
+  stroke: color-mix(in srgb, var(--ink) 7%, transparent);
+  stroke-width: 1.25;
+}
+.beam-meteor {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 140 1600;
+  stroke-dashoffset: 1740;
+  animation: beam-travel 7.5s linear infinite;
+}
+.beam-meteor.m2 {
+  stroke-dasharray: 120 1700;
+  animation-duration: 9.2s;
+  animation-delay: -2.8s;
+}
+.beam-meteor.m3 {
+  stroke-dasharray: 100 1300;
+  animation-duration: 8.4s;
+  animation-delay: -4.5s;
+}
+.beam-meteor.m4 {
+  stroke-dasharray: 110 1350;
+  animation-duration: 10.5s;
+  animation-delay: -6.1s;
+}
+@keyframes beam-travel {
+  from {
+    stroke-dashoffset: 1740;
+  }
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+body:not(.at-open) .beam-meteor {
+  animation-play-state: paused;
+}
+
+/* 2. FadingStars (React Bits Pro em seções escuras) */
+.fading-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.contact {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 3. StripeBentoCard (ray-cast border glow + spotlight especular nos cards) */
+.bento-glow .project-art {
+  position: relative;
+  isolation: isolate;
+}
+.bento-glow .project-art::before,
+.bento-glow .project-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+/* Spotlight especular suave seguindo o ponteiro */
+.bento-glow .project-art::before {
+  z-index: 4;
+  background: radial-gradient(
+    26rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--white) 34%, transparent),
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+}
+/* Glow luminoso rastreando a borda mais próxima do ponteiro (stripe-bento edgePoint) */
+.bento-glow .project-art::after {
+  z-index: 5;
+  padding: 2px;
+  background: radial-gradient(
+    18rem circle at var(--edge-x, 50%) var(--edge-y, 50%),
+    color-mix(in srgb, var(--accent) 75%, var(--selection)),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.bento-glow:hover .project-art::before,
+.bento-glow:hover .project-art::after {
+  opacity: 1;
+}
+
+/* 4. Liveblocks-style live presence pulse nos comentários da Cena 5 */
+.fig-live-dot {
+  display: inline-block;
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-left: 0.45rem;
+  vertical-align: middle;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: live-pulse 2.2s var(--ease-soft) infinite;
+}
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+/* 5. Micro-interação de mola no cursor do Figma na abertura */
+.fig-cursor::after {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: #9ef0c8;
+  box-shadow: 0 0 0 3px rgba(158, 240, 200, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-beams,
+  .fading-stars {
+    display: none;
+  }
+  .fig-live-dot {
+    animation: none;
+  }
+  .bento-glow .project-art::before,
+  .bento-glow .project-art::after {
+    display: none;
+  }
+}

@@ -1,8 +1,12 @@
+import { FadingStars } from './motion/FadingStars';
+import { MotionReveal } from './motion/MotionReveal';
+
 export function ContactFooter() {
   return (
     <>
       <section className="contact on-night" id="contato" tabIndex={-1} aria-labelledby="titulo-contato">
-        <div className="wrap" data-reveal="">
+        <FadingStars density={32} />
+        <MotionReveal className="wrap">
           <h2 id="titulo-contato">Vamos conversar?</h2>
           <p className="lede">
             Se você tem um produto para desenhar, um fluxo travado ou uma tela que ninguém entende, me chama.
@@ -31,7 +35,7 @@ export function ContactFooter() {
               <span className="sr-only"> (abre em outra aba)</span>
             </a>
           </div>
-        </div>
+        </MotionReveal>
       </section>
       <footer className="site-foot">Genisson Souza Santana. Lagarto, Sergipe.</footer>
     </>
