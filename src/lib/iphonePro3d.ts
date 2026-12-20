@@ -1,12 +1,9 @@
 import type * as ThreeNS from 'three';
 
-/* Mockup 3D padronizado de iPhone Pro em Three.js com qualidade de estúdio:
-   - Iluminação IBL real via RoomEnvironment + PMREMGenerator (reflexos metálicos reais)
-   - Chassi em Titânio escovado (MeshPhysicalMaterial) com chanfros suaves
-   - Botões físicos laterais (Power, Action, Volume + / -)
-   - Traseira em vidro fosco + módulo de câmeras Pro triplo (aros metálicos, lentes ópticas, LiDAR e flash)
-   - Moldura frontal ultrafina, Dynamic Island com lente frontal e vidro OLED com reflexo especular (clearcoat)
-   - Sombra de contato radial suave em CanvasTexture (sem círculo duro artificial) */
+/* Mockup 3D único e padronizado de iPhone Pro em Titânio Grafite:
+   - Um único modelo físico em todas as etapas (sem variante azul)
+   - toneMapped: false nas telas + sem véu branco -> prints 100% nítidos com contraste original do Figma
+   - Chassi em Titânio Escovado + botões físicos + traseira fosca + módulo de câmeras Pro triplo */
 
 export const PHONE_DIMS = {
   W: 3.12,
@@ -19,18 +16,8 @@ export interface IPhoneProRig {
   group: ThreeNS.Group;
   shadow: ThreeNS.Mesh;
   shadowMat: ThreeNS.MeshBasicMaterial;
-  frameMat: ThreeNS.MeshPhysicalMaterial;
-  backGlassMat: ThreeNS.MeshPhysicalMaterial;
-  bezelMat: ThreeNS.MeshStandardMaterial;
-  glassOverlayMat: ThreeNS.MeshPhysicalMaterial;
-  islandMat: ThreeNS.MeshStandardMaterial;
-  screens: {
-    task: ThreeNS.MeshBasicMaterial;
-    wire: ThreeNS.MeshBasicMaterial;
-    proto: ThreeNS.MeshBasicMaterial;
-    talk: ThreeNS.MeshBasicMaterial;
-  };
-  setOpacity: (opacity: number, wireMix: number) => void;
+  screens: ThreeNS.MeshBasicMaterial[];
+  setActiveScreen: (index: number, transitionAlpha?: number) => void;
   dispose: () => void;
 }
 
@@ -57,10 +44,10 @@ function createSoftShadowTexture(THREE: typeof ThreeNS) {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.04, size / 2, size / 2, size * 0.5);
-  grad.addColorStop(0, 'rgba(12, 16, 22, 0.58)');
-  grad.addColorStop(0.42, 'rgba(12, 16, 22, 0.24)');
-  grad.addColorStop(0.75, 'rgba(12, 16, 22, 0.06)');
-  grad.addColorStop(1, 'rgba(12, 16, 22, 0)');
+  grad.addColorStop(0, 'rgba(10, 12, 16, 0.52)');
+  grad.addColorStop(0.45, 'rgba(10, 12, 16, 0.2)');
+  grad.addColorStop(0.78, 'rgba(10, 12, 16, 0.04)');
+  grad.addColorStop(1, 'rgba(10, 12, 16, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   const tex = new THREE.CanvasTexture(canvas);
@@ -68,7 +55,8 @@ function createSoftShadowTexture(THREE: typeof ThreeNS) {
   return tex;
 }
 
-export function createWireframeCanvas(): HTMLCanvasElement {
+/* Tela vetorial de contexto/campo (Etapa 02 - Quem usa) */
+function createContextCanvas(): HTMLCanvasElement {
   const W = 750;
   const H = 1540;
   const canvas = document.createElement('canvas');
@@ -76,164 +64,206 @@ export function createWireframeCanvas(): HTMLCanvasElement {
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
 
-  const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+  const rr = (x: number, y: number, w: number, h: number, r: number) => {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
   };
 
-  // Fundo claro editorial com grid Figma de alta precisão
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#f5f5f2';
   ctx.fillRect(0, 0, W, H);
 
-  ctx.strokeStyle = 'rgba(47, 127, 196, 0.065)';
+  // Dot-grid sutil
+  ctx.fillStyle = 'rgba(14, 16, 18, 0.08)';
+  for (let x = 28; x < W; x += 36) {
+    for (let y = 110; y < H - 40; y += 36) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Cabeçalho
+  ctx.fillStyle = '#16a36b';
+  rr(56, 150, 210, 44, 22);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 22px system-ui, sans-serif';
+  ctx.fillText('02 · QUEM USA', 82, 179);
+
+  ctx.fillStyle = '#0e1012';
+  ctx.font = '800 50px system-ui, sans-serif';
+  ctx.fillText('Cenário real', 56, 272);
+  ctx.fillText('em campo.', 56, 330);
+
+  // 3 cartões de perguntas reais
+  const cards = [
+    { tag: 'AMBIENTE', title: 'E se estiver no sol forte?', desc: 'Contraste alto e toque fácil com uma mão.' },
+    { tag: 'CONEXÃO', title: 'E se a internet cair?', desc: 'Resumo legível e fluxo sem perder o que foi feito.' },
+    { tag: 'ROTINA', title: 'O que ele faz hoje?', desc: 'Sai da planilha manual para um resumo direto.' },
+  ];
+
+  cards.forEach((c, i) => {
+    const y = 408 + i * 280;
+    ctx.fillStyle = '#ffffff';
+    rr(56, y, W - 112, 236, 30);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(14, 16, 18, 0.1)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#16a36b';
+    ctx.font = '800 20px monospace';
+    ctx.fillText(c.tag, 94, y + 60);
+
+    ctx.fillStyle = '#0e1012';
+    ctx.font = '800 34px system-ui, sans-serif';
+    ctx.fillText(c.title, 94, y + 118);
+
+    ctx.fillStyle = '#4e585f';
+    ctx.font = '500 25px system-ui, sans-serif';
+    ctx.fillText(c.desc, 94, y + 174);
+  });
+
+  // Rodapé de status
+  ctx.fillStyle = '#0e1012';
+  rr(56, 1280, W - 112, 130, 28);
+  ctx.fill();
+  ctx.fillStyle = '#9ef0c8';
+  ctx.font = '700 20px monospace';
+  ctx.fillText('DECISÃO DE FLUXO', 94, 1334);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 26px system-ui, sans-serif';
+  ctx.fillText('O ambiente define a hierarquia.', 94, 1378);
+
+  return canvas;
+}
+
+/* Tela vetorial de Wireframe (Etapa 03 - O desenho) */
+function createWireframeCanvas(): HTMLCanvasElement {
+  const W = 750;
+  const H = 1540;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+
+  const rr = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  };
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(14, 16, 18, 0.045)';
   ctx.lineWidth = 1;
-  for (let x = 0; x <= W; x += 30) {
+  for (let x = 0; x <= W; x += 32) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, H);
     ctx.stroke();
   }
-  for (let y = 0; y <= H; y += 30) {
+  for (let y = 0; y <= H; y += 32) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(W, y);
     ctx.stroke();
   }
 
-  // Moldura de seleção azul estilo Figma
-  ctx.strokeStyle = 'rgba(47, 127, 196, 0.42)';
+  // Moldura de wireframe estilo Figma
+  ctx.strokeStyle = '#16a36b';
   ctx.lineWidth = 3;
   ctx.setLineDash([10, 8]);
-  roundRect(26, 118, W - 52, H - 156, 28);
+  rr(28, 120, W - 56, H - 156, 26);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Handles de seleção nos 4 cantos do wireframe
-  ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#2f7fc4';
-  ctx.lineWidth = 3;
-  for (const [hx, hy] of [
-    [20, 112],
-    [W - 32, 112],
-    [20, H - 44],
-    [W - 32, H - 44],
-  ]) {
-    ctx.fillRect(hx, hy, 12, 12);
-    ctx.strokeRect(hx, hy, 12, 12);
-  }
-
   // Cabeçalho
-  ctx.strokeStyle = '#8fa0ae';
+  ctx.strokeStyle = '#6c7680';
   ctx.lineWidth = 6;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(76, 162);
-  ctx.lineTo(56, 182);
-  ctx.lineTo(76, 202);
+  ctx.moveTo(78, 166);
+  ctx.lineTo(58, 186);
+  ctx.lineTo(78, 206);
   ctx.stroke();
 
-  ctx.fillStyle = '#aeb9c2';
-  roundRect(108, 168, 250, 26, 13);
+  ctx.fillStyle = '#9aa5af';
+  rr(112, 172, 240, 26, 13);
   ctx.fill();
 
-  ctx.strokeStyle = '#c7d0d8';
+  ctx.strokeStyle = '#c5ced6';
   ctx.lineWidth = 4;
-  roundRect(540, 158, 150, 46, 23);
+  rr(538, 162, 148, 46, 23);
   ctx.stroke();
-  ctx.fillStyle = '#d4dbe1';
-  roundRect(574, 174, 82, 14, 7);
-  ctx.fill();
 
-  // Seletor de meses
+  // Meses
   const monthW = (W - 116 - 48) / 4;
   for (let i = 0; i < 4; i++) {
     const mx = 58 + i * (monthW + 16);
-    roundRect(mx, 248, monthW, 62, 18);
-    if (i === 1) {
-      ctx.fillStyle = '#287a55';
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      roundRect(mx + 26, 271, monthW - 52, 16, 8);
-      ctx.fill();
-    } else {
-      ctx.fillStyle = '#e5eaee';
-      ctx.fill();
-      ctx.fillStyle = '#bcc6ce';
-      roundRect(mx + 26, 271, monthW - 52, 16, 8);
-      ctx.fill();
-    }
+    rr(mx, 250, monthW, 62, 18);
+    ctx.fillStyle = i === 1 ? '#16a36b' : '#ebeff2';
+    ctx.fill();
   }
 
-  // Card de resumo do mês
+  // Card de resumo
+  ctx.fillStyle = '#f8f9fa';
+  rr(58, 352, W - 116, 218, 28);
+  ctx.fill();
+  ctx.strokeStyle = '#cfd7de';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#9aa5af';
+  rr(92, 390, 280, 24, 12);
+  ctx.fill();
+  ctx.fillStyle = '#dce2e8';
+  rr(92, 444, W - 184, 22, 11);
+  ctx.fill();
+  ctx.fillStyle = '#16a36b';
+  rr(92, 444, (W - 184) * 0.62, 22, 11);
+  ctx.fill();
+  ctx.fillStyle = '#cbd3db';
+  rr(92, 498, 350, 18, 9);
+  ctx.fill();
+
+  // Busca
   ctx.fillStyle = '#ffffff';
-  roundRect(58, 348, W - 116, 220, 28);
+  rr(58, 608, W - 116, 80, 24);
   ctx.fill();
-  ctx.strokeStyle = '#cbd5dd';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#cfd7de';
+  ctx.lineWidth = 3.5;
   ctx.stroke();
 
-  ctx.fillStyle = '#aeb9c2';
-  roundRect(92, 386, 290, 24, 12);
-  ctx.fill();
-
-  ctx.fillStyle = '#dde3e8';
-  roundRect(92, 440, W - 184, 22, 11);
-  ctx.fill();
-  ctx.fillStyle = '#287a55';
-  roundRect(92, 440, (W - 184) * 0.62, 22, 11);
-  ctx.fill();
-
-  ctx.fillStyle = '#d4dbe1';
-  roundRect(92, 494, 380, 18, 9);
-  ctx.fill();
-  ctx.fillStyle = '#e5eaee';
-  roundRect(92, 526, 230, 16, 8);
-  ctx.fill();
-
-  // Barra de busca
-  ctx.fillStyle = '#ffffff';
-  roundRect(58, 606, W - 116, 80, 24);
-  ctx.fill();
-  ctx.strokeStyle = '#d4dbe1';
-  ctx.lineWidth = 4;
-  ctx.stroke();
-  ctx.strokeStyle = '#aeb9c2';
-  ctx.beginPath();
-  ctx.arc(104, 646, 14, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = '#d4dbe1';
-  roundRect(140, 637, 210, 18, 9);
-  ctx.fill();
-
-  // Lista de 4 serviços em wireframe
+  // 4 linhas de serviços
   for (let i = 0; i < 4; i++) {
-    const ry = 722 + i * 142;
+    const ry = 724 + i * 142;
     ctx.fillStyle = '#ffffff';
-    roundRect(58, ry, W - 116, 116, 26);
+    rr(58, ry, W - 116, 116, 26);
     ctx.fill();
-    ctx.strokeStyle = '#d4dbe1';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#d3dbe2';
+    ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    ctx.fillStyle = i === 0 ? 'rgba(40, 122, 85, 0.16)' : '#eef2f5';
-    roundRect(84, ry + 25, 66, 66, 18);
+    ctx.fillStyle = i === 0 ? 'rgba(22, 163, 107, 0.16)' : '#eef2f5';
+    rr(84, ry + 25, 66, 66, 18);
     ctx.fill();
 
-    ctx.fillStyle = '#aeb9c2';
-    roundRect(172, ry + 34, 250 - (i % 2) * 40, 22, 11);
+    ctx.fillStyle = '#9aa5af';
+    rr(172, ry + 34, 240 - (i % 2) * 35, 22, 11);
     ctx.fill();
-    ctx.fillStyle = '#dde3e8';
-    roundRect(172, ry + 70, 170 + (i % 2) * 35, 16, 8);
+    ctx.fillStyle = '#dce2e8';
+    rr(172, ry + 70, 175 + (i % 2) * 30, 16, 8);
     ctx.fill();
 
-    ctx.fillStyle = i === 0 ? 'rgba(40, 122, 85, 0.22)' : '#e8edf1';
-    roundRect(W - 180, ry + 41, 92, 34, 17);
+    ctx.fillStyle = i === 0 ? 'rgba(22, 163, 107, 0.24)' : '#e7ecf0';
+    rr(W - 180, ry + 41, 92, 34, 17);
     ctx.fill();
   }
 
   // FAB
-  ctx.fillStyle = '#287a55';
+  ctx.fillStyle = '#16a36b';
   ctx.beginPath();
   ctx.arc(W - 116, H - 234, 46, 0, Math.PI * 2);
   ctx.fill();
@@ -249,20 +279,87 @@ export function createWireframeCanvas(): HTMLCanvasElement {
 
   // Bottom bar
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, H - 146, W, 146);
+  ctx.fillRect(0, H - 144, W, 144);
   ctx.strokeStyle = '#e2e7eb';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(0, H - 146);
-  ctx.lineTo(W, H - 146);
+  ctx.moveTo(0, H - 144);
+  ctx.lineTo(W, H - 144);
   ctx.stroke();
 
-  ctx.fillStyle = '#287a55';
-  roundRect(140, H - 94, 170, 24, 12);
+  ctx.fillStyle = '#16a36b';
+  rr(140, H - 92, 170, 24, 12);
   ctx.fill();
-  ctx.fillStyle = '#d4dbe1';
-  roundRect(440, H - 94, 170, 24, 12);
+  ctx.fillStyle = '#d3dbe2';
+  rr(440, H - 92, 170, 24, 12);
   ctx.fill();
+
+  return canvas;
+}
+
+/* Tela de entrega final (Etapa 06 - A entrega) */
+function createDeliveryCanvas(): HTMLCanvasElement {
+  const W = 750;
+  const H = 1540;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+
+  const rr = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  };
+
+  ctx.fillStyle = '#0e1012';
+  ctx.fillRect(0, 0, W, H);
+
+  // Dot-grid escuro sutil
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  for (let x = 28; x < W; x += 36) {
+    for (let y = 110; y < H - 40; y += 36) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.fillStyle = 'rgba(22, 163, 107, 0.18)';
+  rr(56, 180, 218, 46, 23);
+  ctx.fill();
+  ctx.fillStyle = '#4ade80';
+  ctx.font = '700 22px monospace';
+  ctx.fillText('06 · ENTREGA', 82, 210);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 58px system-ui, sans-serif';
+  ctx.fillText('Usável,', 56, 330);
+  ctx.fillText('dinâmica e', 56, 398);
+  ctx.fillStyle = '#4ade80';
+  ctx.fillText('intuitiva.', 56, 466);
+
+  const items = [
+    ['DESIGN SYSTEM', 'Componentes próprios prontos para escalar.'],
+    ['PROTÓTIPO REAL', 'Fluxo testado antes de virar código.'],
+    ['HANDOFF LIMPO', 'Estados, margens e comportamento claros.'],
+  ];
+  items.forEach(([k, v], i) => {
+    const y = 570 + i * 220;
+    ctx.fillStyle = '#16191d';
+    rr(56, y, W - 112, 180, 26);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#4ade80';
+    ctx.font = '800 20px monospace';
+    ctx.fillText(k, 92, y + 64);
+
+    ctx.fillStyle = '#e6eaee';
+    ctx.font = '600 26px system-ui, sans-serif';
+    ctx.fillText(v, 92, y + 118);
+  });
 
   return canvas;
 }
@@ -270,7 +367,7 @@ export function createWireframeCanvas(): HTMLCanvasElement {
 export function buildIPhoneProRig(
   THREE: typeof ThreeNS,
   loader: ThreeNS.TextureLoader,
-  sources: [HTMLImageElement, HTMLImageElement, HTMLImageElement]
+  imageUrls: [string, string, string]
 ): IPhoneProRig {
   const { W, H, D, R } = PHONE_DIMS;
   const group = new THREE.Group();
@@ -291,10 +388,7 @@ export function buildIPhoneProRig(
     return t;
   };
 
-  // 1. Chassi externo em Titânio Escovado (Apple Natural/Graphite Titanium)
-  const titaniumColor = new THREE.Color(0x3b3f47);
-  const blueprintColor = new THREE.Color(0x4b77a3);
-
+  // 1. Chassi ÚNICO em Titânio Grafite Escovado (sem nunca mudar de cor!)
   const frameGeo = trackGeo(
     new THREE.ExtrudeGeometry(roundedRectShape(THREE, W, H, R), {
       depth: D,
@@ -309,45 +403,41 @@ export function buildIPhoneProRig(
 
   const frameMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: titaniumColor.clone(),
+      color: 0x343840,
       metalness: 0.92,
       roughness: 0.24,
       clearcoat: 0.45,
       clearcoatRoughness: 0.18,
-      reflectivity: 0.9,
-      envMapIntensity: 1.55,
-      transparent: true,
+      reflectivity: 0.92,
+      envMapIntensity: 1.6,
     })
   );
-  const frameMesh = new THREE.Mesh(frameGeo, frameMat);
-  group.add(frameMesh);
+  group.add(new THREE.Mesh(frameGeo, frameMat));
 
-  // 2. Moldura frontal preta ultrafina (bezel OLED)
+  // 2. Moldura OLED ultrafina
   const bezelGeo = trackGeo(new THREE.ShapeGeometry(roundedRectShape(THREE, W - 0.05, H - 0.05, R - 0.03), 32));
   const bezelMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0x090b0e,
       roughness: 0.16,
       metalness: 0.15,
-      envMapIntensity: 1.2,
-      transparent: true,
+      envMapIntensity: 1.1,
     })
   );
   const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
   bezelMesh.position.z = D / 2 + 0.049;
   group.add(bezelMesh);
 
-  // 3. Traseira em vidro fosco (matte frosted glass)
+  // 3. Traseira em vidro fosco grafite
   const backGeo = trackGeo(new THREE.ShapeGeometry(roundedRectShape(THREE, W - 0.06, H - 0.06, R - 0.03), 32));
   const backGlassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0x22262d,
+      color: 0x1e2228,
       metalness: 0.18,
-      roughness: 0.46,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.32,
-      envMapIntensity: 1.2,
-      transparent: true,
+      roughness: 0.44,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.3,
+      envMapIntensity: 1.25,
     })
   );
   const backMesh = new THREE.Mesh(backGeo, backGlassMat);
@@ -355,7 +445,7 @@ export function buildIPhoneProRig(
   backMesh.position.z = -D / 2 - 0.049;
   group.add(backMesh);
 
-  // 4. Módulo de câmeras Pro traseiro (plateau + 3 lentes ópticas com anéis de titânio + LiDAR + Flash)
+  // 4. Módulo de câmeras Pro traseiro (3 lentes + LiDAR + Flash)
   const camGroup = new THREE.Group();
   camGroup.position.set(0.68, H / 2 - 1.15, -D / 2 - 0.052);
   camGroup.rotation.y = Math.PI;
@@ -372,13 +462,12 @@ export function buildIPhoneProRig(
   );
   const plateauMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0x2a2e36,
+      color: 0x262a32,
       metalness: 0.45,
       roughness: 0.22,
       clearcoat: 0.8,
       clearcoatRoughness: 0.12,
       envMapIntensity: 1.4,
-      transparent: true,
     })
   );
   camGroup.add(new THREE.Mesh(plateauGeo, plateauMat));
@@ -391,8 +480,7 @@ export function buildIPhoneProRig(
       metalness: 0.96,
       roughness: 0.16,
       clearcoat: 0.6,
-      envMapIntensity: 1.7,
-      transparent: true,
+      envMapIntensity: 1.75,
     })
   );
 
@@ -406,7 +494,6 @@ export function buildIPhoneProRig(
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
       envMapIntensity: 2.2,
-      transparent: true,
     })
   );
 
@@ -418,16 +505,14 @@ export function buildIPhoneProRig(
       roughness: 0.05,
       clearcoat: 1.0,
       envMapIntensity: 2.4,
-      transparent: true,
     })
   );
 
-  const lensPositions: Array<[number, number]> = [
+  for (const [lx, ly] of [
     [-0.31, 0.34],
     [-0.31, -0.34],
     [0.31, 0.0],
-  ];
-  for (const [lx, ly] of lensPositions) {
+  ] as Array<[number, number]>) {
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.position.set(lx, ly, 0.09);
     camGroup.add(ring);
@@ -441,48 +526,35 @@ export function buildIPhoneProRig(
     camGroup.add(optic);
   }
 
-  // Flash TrueTone + Scanner LiDAR
-  const flashGeo = trackGeo(new THREE.CircleGeometry(0.1, 20));
-  const flashMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0xf4ebd6,
-      roughness: 0.25,
-      metalness: 0.1,
-      transparent: true,
-    })
+  const flash = new THREE.Mesh(
+    trackGeo(new THREE.CircleGeometry(0.1, 20)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0xf4ebd6, roughness: 0.25, metalness: 0.1 }))
   );
-  const flash = new THREE.Mesh(flashGeo, flashMat);
   flash.position.set(0.31, 0.42, 0.1);
   camGroup.add(flash);
 
-  const lidarGeo = trackGeo(new THREE.CircleGeometry(0.095, 20));
-  const lidarMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0x0a0d12,
-      roughness: 0.15,
-      metalness: 0.4,
-      transparent: true,
-    })
+  const lidar = new THREE.Mesh(
+    trackGeo(new THREE.CircleGeometry(0.095, 20)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: 0.15, metalness: 0.4 }))
   );
-  const lidar = new THREE.Mesh(lidarGeo, lidarMat);
   lidar.position.set(0.31, -0.42, 0.1);
   camGroup.add(lidar);
 
   group.add(camGroup);
 
-  // 5. Botões físicos laterais em titânio (Power à direita; Action + Vol +/- à esquerda)
+  // 5. Botões físicos laterais em Titânio
   const addSideButton = (x: number, y: number, h: number) => {
     const btnGeo = trackGeo(new THREE.BoxGeometry(0.065, h, 0.11));
     const btn = new THREE.Mesh(btnGeo, ringMat);
     btn.position.set(x, y, 0);
     group.add(btn);
   };
-  addSideButton(W / 2 + 0.045, 0.65, 0.72); // Power
-  addSideButton(-W / 2 - 0.045, 1.52, 0.28); // Action button
-  addSideButton(-W / 2 - 0.045, 0.92, 0.52); // Volume +
-  addSideButton(-W / 2 - 0.045, 0.26, 0.52); // Volume -
+  addSideButton(W / 2 + 0.045, 0.65, 0.72);
+  addSideButton(-W / 2 - 0.045, 1.52, 0.28);
+  addSideButton(-W / 2 - 0.045, 0.92, 0.52);
+  addSideButton(-W / 2 - 0.045, 0.26, 0.52);
 
-  // 6. Telas OLED de alta definição (Tarefa, Wireframe, Protótipo, Conversa)
+  // 6. Telas OLED 100% nítidas (toneMapped: false e SEM véu branco!)
   const screenW = W - 0.22;
   const screenH = H - 0.22;
   const screenGeo = trackGeo(new THREE.ShapeGeometry(roundedRectShape(THREE, screenW, screenH, R - 0.1), 32));
@@ -509,90 +581,61 @@ export function buildIPhoneProRig(
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     trackTex(tex);
-    const mat = trackMat(new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: initialOpacity }));
+    const mat = trackMat(
+      new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity: initialOpacity,
+        toneMapped: false, // Mantém 100% das cores e contraste originais do Figma!
+      })
+    );
     const mesh = new THREE.Mesh(screenGeo, mat);
-    mesh.position.z = D / 2 + 0.052 + zIndex * 0.0018;
+    mesh.position.z = D / 2 + 0.052 + zIndex * 0.0016;
     group.add(mesh);
     return mat;
   };
 
-  const taskMat = makeScreenMat(loader.load(sources[0].currentSrc || sources[0].src, fitTexture), 0, 1);
-  const wireMat = makeScreenMat(new THREE.CanvasTexture(createWireframeCanvas()), 1, 0);
-  const protoMat = makeScreenMat(loader.load(sources[1].currentSrc || sources[1].src, fitTexture), 2, 0);
-  const talkMat = makeScreenMat(loader.load(sources[2].currentSrc || sources[2].src, fitTexture), 3, 0);
+  // 6 telas na ordem exata do processo (01..06)
+  const screens: ThreeNS.MeshBasicMaterial[] = [
+    makeScreenMat(loader.load(imageUrls[0], fitTexture), 0, 1), // 01 A tarefa (Sugestões)
+    makeScreenMat(new THREE.CanvasTexture(createContextCanvas()), 1, 0), // 02 Quem usa
+    makeScreenMat(new THREE.CanvasTexture(createWireframeCanvas()), 2, 0), // 03 O desenho (Wireframe)
+    makeScreenMat(loader.load(imageUrls[1], fitTexture), 3, 0), // 04 O protótipo (Planejamentos)
+    makeScreenMat(loader.load(imageUrls[2], fitTexture), 4, 0), // 05 A conversa (Mês finalizado)
+    makeScreenMat(new THREE.CanvasTexture(createDeliveryCanvas()), 5, 0), // 06 A entrega
+  ];
 
-  // 7. Camada de vidro frontal com reflexo especular sutil (efeito Apple Ceramic Shield)
-  const glassOverlayMat = trackMat(
-    new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      roughness: 0.04,
-      metalness: 0.05,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      envMapIntensity: 1.35,
-      transparent: true,
-      opacity: 0.08,
-      depthWrite: false,
-    })
+  // 7. Dynamic Island + lente frontal óptica
+  const island = new THREE.Mesh(
+    trackGeo(new THREE.CapsuleGeometry(0.082, 0.42, 6, 16)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.12, metalness: 0.2 }))
   );
-  const glassOverlay = new THREE.Mesh(screenGeo, glassOverlayMat);
-  glassOverlay.position.z = D / 2 + 0.062;
-  group.add(glassOverlay);
-
-  // 8. Dynamic Island + lente frontal óptica sutil
-  const islandGeo = trackGeo(new THREE.CapsuleGeometry(0.082, 0.42, 6, 16));
-  const islandMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0x050608,
-      roughness: 0.12,
-      metalness: 0.2,
-      transparent: true,
-    })
-  );
-  const island = new THREE.Mesh(islandGeo, islandMat);
   island.rotation.z = Math.PI / 2;
   island.position.set(0, H / 2 - 0.34, D / 2 + 0.068);
   group.add(island);
 
-  const frontCamGeo = trackGeo(new THREE.CircleGeometry(0.038, 16));
-  const frontCam = new THREE.Mesh(frontCamGeo, opticMat);
+  const frontCam = new THREE.Mesh(trackGeo(new THREE.CircleGeometry(0.038, 16)), opticMat);
   frontCam.position.set(0.16, H / 2 - 0.34, D / 2 + 0.155);
   group.add(frontCam);
 
-  // 9. Sombra de contato radial realista (CanvasTexture)
+  // 8. Sombra de contato radial suave
   const shadowTex = trackTex(createSoftShadowTexture(THREE));
-  const shadowGeo = trackGeo(new THREE.PlaneGeometry(5.6, 5.6));
   const shadowMat = trackMat(
     new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
-      opacity: 0,
+      opacity: 0.45,
       depthWrite: false,
     })
   );
-  const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+  const shadow = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(5.6, 5.6)), shadowMat);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -3.62;
+  shadow.position.y = -3.65;
 
-  const secondaryMats = [
-    bezelMat,
-    backGlassMat,
-    plateauMat,
-    ringMat,
-    lensBarrelMat,
-    opticMat,
-    flashMat,
-    lidarMat,
-    islandMat,
-  ];
-
-  const setOpacity = (opacity: number, wireMix: number) => {
-    frameMat.color.copy(titaniumColor).lerp(blueprintColor, wireMix * 0.65);
-    frameMat.opacity = opacity;
-    glassOverlayMat.opacity = 0.085 * opacity;
-    for (const m of secondaryMats) {
-      m.opacity = opacity;
-    }
+  const setActiveScreen = (index: number) => {
+    screens.forEach((mat, i) => {
+      mat.opacity = i === index ? 1 : 0;
+    });
   };
 
   const dispose = () => {
@@ -605,18 +648,8 @@ export function buildIPhoneProRig(
     group,
     shadow,
     shadowMat,
-    frameMat,
-    backGlassMat,
-    bezelMat,
-    glassOverlayMat,
-    islandMat,
-    screens: {
-      task: taskMat,
-      wire: wireMat,
-      proto: protoMat,
-      talk: talkMat,
-    },
-    setOpacity,
+    screens,
+    setActiveScreen,
     dispose,
   };
 }
