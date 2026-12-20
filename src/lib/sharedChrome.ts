@@ -240,6 +240,37 @@ export function initSharedChrome(jumpMode: 'home' | 'cases'): () => void {
   document.addEventListener('focusin', onFocusIn);
   cleanups.push(() => document.removeEventListener('focusin', onFocusIn));
 
+  /* Velocidade de rolagem amortecida (estilo Dogstudio / Peachworlds)
+     exposta em --scroll-vel para dar inércia tátil aos cards e elementos */
+  if (!reduced.matches) {
+    let lastScrollY = window.scrollY;
+    let vel = 0;
+    let velRaf: number | null = null;
+    const tickVel = () => {
+      velRaf = null;
+      const nowY = window.scrollY;
+      const delta = Math.max(-60, Math.min(60, nowY - lastScrollY));
+      lastScrollY = nowY;
+      vel += (delta / 28 - vel) * 0.18;
+      if (Math.abs(vel) < 0.002) {
+        vel = 0;
+        document.documentElement.style.setProperty('--scroll-vel', '0');
+        return;
+      }
+      document.documentElement.style.setProperty('--scroll-vel', vel.toFixed(4));
+      velRaf = requestAnimationFrame(tickVel);
+    };
+    const onScrollVel = () => {
+      if (velRaf === null) velRaf = requestAnimationFrame(tickVel);
+    };
+    window.addEventListener('scroll', onScrollVel, { passive: true });
+    cleanups.push(() => {
+      window.removeEventListener('scroll', onScrollVel);
+      if (velRaf !== null) cancelAnimationFrame(velRaf);
+      document.documentElement.style.setProperty('--scroll-vel', '0');
+    });
+  }
+
   /* Interação ao mouse e ao toque */
   if (!reduced.matches && window.matchMedia('(hover: hover)').matches) {
     document.querySelectorAll<HTMLElement>('.project-card, .gestor-shot, .pincel-visual').forEach((card) => {
